@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Examen Final — Ingenieria de Software II · UPDS 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { ios: { blue:'#007AFF', green:'#34C759', red:'#FF3B30', orange:'#FF9500',
+                     purple:'#AF52DE', teal:'#5AC8FA', bg:'#F2F2F7', sep:'#E5E5EA', second:'#6C6C70' } },
+    fontFamily: { sans:['-apple-system','BlinkMacSystemFont','Segoe UI','system-ui','sans-serif'] }
+  }}
+}
+</script>
+<style>
+*{-webkit-tap-highlight-color:transparent}
+body{-webkit-font-smoothing:antialiased;background:#F2F2F7}
+.card{background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.07),0 0 1px rgba(0,0,0,.06)}
+.opt{border:2px solid #E5E5EA;border-radius:13px;transition:all .16s ease;cursor:pointer;user-select:none}
+.opt:hover{border-color:#C6C6C8;background:#FAFAFA}
+.opt.sel{border-color:#007AFF;background:#EBF5FF}
+.opt.ok{border-color:#34C759!important;background:#E8F8EE!important}
+.opt.fail{border-color:#FF3B30!important;background:#FFF0EE!important}
+.opt.missed{border-color:#FF9500!important;background:#FFF5E6!important}
+.opt:active{transform:scale(.98)}
+.tf{border:2px solid #E5E5EA;border-radius:13px;cursor:pointer;transition:all .16s ease;user-select:none;padding:12px;text-align:center;font-weight:600}
+.tf.sel-true{border-color:#34C759;background:#E8F8EE;color:#1A7A34}
+.tf.sel-false{border-color:#FF3B30;background:#FFF0EE;color:#C0392B}
+.tf.ok{border-color:#34C759;background:#E8F8EE}
+.tf.fail{border-color:#FF3B30;background:#FFF0EE}
+.tf:active{transform:scale(.98)}
+.chip{cursor:pointer;user-select:none;border:2px solid #007AFF;color:#007AFF;background:#EBF5FF;border-radius:10px;padding:5px 14px;font-weight:600;font-size:.875rem;transition:all .15s ease;display:inline-block}
+.chip:hover{background:#D6EBFF}
+.chip.active{background:#007AFF;color:#fff;transform:scale(1.05);box-shadow:0 4px 12px rgba(0,122,255,.3)}
+.chip.used{opacity:.3;pointer-events:none}
+.blank{display:inline-flex;align-items:center;justify-content:center;min-width:148px;height:36px;border:2px dashed #C6C6C8;border-radius:10px;background:#F9F9FB;color:#6C6C70;font-size:.875rem;font-weight:600;cursor:pointer;vertical-align:middle;margin:0 3px;transition:all .15s ease}
+.blank:hover{border-color:#007AFF;background:#EBF5FF;color:#007AFF}
+.blank.ready{border-color:#007AFF;background:#EBF5FF;color:#0055CC;border-style:solid}
+.blank.ok{border-color:#34C759;background:#E8F8EE;color:#1A7A34;border-style:solid}
+.blank.fail{border-color:#FF3B30;background:#FFF0EE;color:#C0392B;border-style:solid}
+.stab{border-radius:10px;padding:7px 14px;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .15s ease;border:2px solid transparent;white-space:nowrap}
+.stab.active{color:#fff}
+.progress-track{background:#E5E5EA;border-radius:99px;height:6px}
+.progress-fill{background:#007AFF;border-radius:99px;height:6px;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.section-in{animation:sIn .3s ease}
+@keyframes sIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.score-ring{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.cb-box{width:20px;height:20px;border:2px solid #C6C6C8;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s ease}
+.cb-box.checked{background:#007AFF;border-color:#007AFF}
+.cb-box.ok-check{background:#34C759;border-color:#34C759}
+.cb-box.fail-check{background:#FF3B30;border-color:#FF3B30}
+.cb-box.missed-check{background:#FF9500;border-color:#FF9500}
+input[type=text],input[type=email],input[type=number],input[type=datetime-local]{outline:none;transition:border-color .15s ease}
+input[type=text]:focus,input[type=email]:focus,input[type=number]:focus,input[type=datetime-local]:focus{border-color:#007AFF}
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.insight-card{border-radius:10px;padding:12px;font-size:.85rem;line-height:1.5;border-left:4px solid;background:#f9f9fb}
+.insight-card.high{border-left-color:#FF3B30;background:#FFF0EE}
+.insight-card.high .ic-title{color:#C0392B;font-weight:700}
+.insight-card.high .ic-text{color:#6D2826;font-size:.8rem}
+.insight-card.medium{border-left-color:#FF9500;background:#FFF5E6}
+.insight-card.medium .ic-title{color:#C67000;font-weight:700}
+.insight-card.medium .ic-text{color:#6B3F00;font-size:.8rem}
+.insight-card.low{border-left-color:#34C759;background:#E8F8EE}
+.insight-card.low .ic-title{color:#1A7A34;font-weight:700}
+.insight-card.low .ic-text{color:#0D5722;font-size:.8rem}
+@media print{
+  body{background:#fff!important}
+  #app-shell,#intake-screen,#results-overlay,header,.sticky,.fixed,#bottom-nav{display:none!important}
+  #print-report{display:block!important}
+  .pr-section{page-break-before:auto}
+  .pr-q{page-break-inside:avoid;border:1px solid #e5e5ea;border-radius:10px;padding:12px;margin-bottom:10px}
+  .pr-opt{padding:5px 10px;border-radius:6px;margin-bottom:4px;font-size:.85rem}
+  .pr-ok{background:#E8F8EE;color:#1A7A34}
+  .pr-fail{background:#FFF0EE;color:#C0392B}
+  .pr-missed{background:#FFF5E6;color:#c07000}
+  .pr-neutral{color:#555}
+  .pr-just{background:#F5F5F5;border-radius:8px;padding:8px;font-size:.82rem;color:#444;margin-top:8px}
+}
+#print-report{display:none}
+</style>
+</head>
+<body class="min-h-screen">
+
+<div id="intake-screen" class="min-h-screen flex items-start justify-center py-10 px-4">
+  <div style="max-width:540px;width:100%">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-ios-blue mb-3 shadow-lg shadow-blue-200">
+        <span class="text-3xl">📐</span>
+      </div>
+      <h1 class="text-2xl font-bold text-gray-900">Examen Final</h1>
+      <p class="text-ios-second text-sm mt-1">Ingenieria de Software II · UPDS 2026</p>
+    </div>
+
+    <div class="card p-5 mb-4">
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-blue-50 rounded-xl p-3">
+          <p class="text-xl font-bold text-ios-blue">30</p>
+          <p class="text-xs text-ios-second mt-0.5">preguntas</p>
+        </div>
+        <div class="bg-orange-50 rounded-xl p-3">
+          <p class="text-xl font-bold text-orange-500">60</p>
+          <p class="text-xs text-ios-second mt-0.5">minutos</p>
+        </div>
+        <div class="bg-green-50 rounded-xl p-3">
+          <p class="text-xl font-bold text-ios-green">6</p>
+          <p class="text-xs text-ios-second mt-0.5">secciones</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-5 mb-4">
+      <h2 class="font-bold text-gray-800 mb-4">Datos del estudiante</h2>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-ios-second uppercase tracking-wide block mb-1">Nombre completo *</label>
+          <input id="inp-nombre" type="text" placeholder="Ej. Ana Sofia Torres Vidal"
+            class="w-full border-2 border-ios-sep rounded-xl px-4 py-3 text-sm text-gray-800"
+            oninput="checkIntake()" onchange="checkIntake()"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-ios-second uppercase tracking-wide block mb-1">Codigo de estudiante *</label>
+          <input id="inp-codigo" type="text" placeholder="Ej. 2023-SIS-0042"
+            class="w-full border-2 border-ios-sep rounded-xl px-4 py-3 text-sm text-gray-800"
+            oninput="checkIntake()" onchange="checkIntake()"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-ios-second uppercase tracking-wide block mb-1">Correo institucional *</label>
+          <input id="inp-email" type="email" placeholder="codigo@upds.edu.bo"
+            class="w-full border-2 border-ios-sep rounded-xl px-4 py-3 text-sm text-gray-800"
+            oninput="checkIntake()" onchange="checkIntake()"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-ios-second uppercase tracking-wide block mb-1">Fecha y hora de inicio</label>
+          <input id="inp-fecha" type="datetime-local"
+            class="w-full border-2 border-ios-sep rounded-xl px-4 py-3 text-sm text-gray-800 bg-white cursor-text"
+            oninput="checkIntake()" onchange="checkIntake()"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-5 mb-5">
+      <h2 class="font-bold text-gray-800 mb-3">Declaracion de Integridad Academica</h2>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4 text-xs text-blue-800 leading-relaxed">
+        <p class="font-bold mb-1">Examen Final — Ingenieria de Software II</p>
+        <p>Este es el <strong>Examen Final</strong> de la materia Ingenieria de Software II, correspondiente a los Bloques 1-4: Reutilizacion y CBSE, Gestion Agil y Riesgos, Calidad del Software (ISO/IEC 25010), y Configuracion con Git Flow, SemVer y CI/CD. <strong>Tu honestidad academica</strong> es fundamental para la validez de esta evaluacion.</p>
+      </div>
+      <label class="flex items-start gap-3 cursor-pointer group">
+        <input id="inp-consent" type="checkbox" onchange="toggleConsent(this.checked)" onclick="checkIntake()"
+          class="mt-0.5 w-5 h-5 flex-shrink-0 cursor-pointer"
+          style="accent-color:#007AFF"/>
+        <p class="text-sm text-gray-700 leading-relaxed">
+          Declaro bajo mi honor que las respuestas que proporcione en esta evaluacion son <strong>completamente propias</strong>, basadas exclusivamente en mis conocimientos. Entiendo que el fraude academico tiene consecuencias disciplinarias segun el reglamento de la UPDS.
+        </p>
+      </label>
+    </div>
+
+    <button id="btn-start" onclick="startExam()" disabled
+      class="w-full py-4 rounded-2xl font-bold text-base bg-gray-200 text-gray-400 transition-all cursor-not-allowed">
+      Completar todos los campos para continuar
+    </button>
+
+    <p class="text-center text-xs text-ios-second mt-4 pb-6">
+      M.Sc. Jimmy Nataniel Requena Llorentty · Ingenieria de Software II · UPDS 2026
+    </p>
+  </div>
+</div>
+
+<div id="app-shell" style="display:none">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-ios-sep">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex-1 min-w-0">
+        <p class="text-xs text-ios-second font-medium" id="hd-student">—</p>
+        <h1 class="text-sm font-bold text-gray-900 truncate">Examen Final — Ingenieria de Software II</h1>
+      </div>
+      <div class="text-right shrink-0">
+        <p class="text-xs text-ios-second">Tiempo</p>
+        <p id="timer" class="text-lg font-bold text-gray-800 tabular-nums">60:00</p>
+      </div>
+    </div>
+    <div class="max-w-2xl mx-auto px-4 pb-3">
+      <div class="flex justify-between text-xs text-ios-second mb-1">
+        <span id="prog-label">Seccion 1 de 6</span>
+        <span id="prog-pct">0 / 30</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-bar" style="width:0%"></div></div>
+    </div>
+  </header>
+
+  <div class="sticky top-[92px] z-40 bg-ios-bg/95 backdrop-blur-sm py-2 border-b border-ios-sep">
+    <div class="max-w-2xl mx-auto px-3 flex gap-2 overflow-x-auto pb-0.5" style="scrollbar-width:none">
+      <button class="stab" id="tab-0" onclick="goSection(0)">— 1</button>
+      <button class="stab" id="tab-1" onclick="goSection(1)">— 2</button>
+      <button class="stab" id="tab-2" onclick="goSection(2)">— 3</button>
+      <button class="stab" id="tab-3" onclick="goSection(3)">— 4</button>
+      <button class="stab" id="tab-4" onclick="goSection(4)">— 5</button>
+      <button class="stab" id="tab-5" onclick="goSection(5)">— 6</button>
+    </div>
+  </div>
+
+  <main class="max-w-2xl mx-auto px-4 py-5 pb-32" id="main-content"></main>
+
+  <div id="bottom-nav" class="fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur-md border-t border-ios-sep z-50">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex gap-3">
+      <button id="btn-prev" onclick="prevSection()" class="flex-1 py-3 rounded-2xl font-semibold text-sm border-2 border-ios-sep text-ios-second hover:bg-gray-50 transition-all">← Anterior</button>
+      <button id="btn-next" onclick="nextSection()" class="flex-1 py-3 rounded-2xl font-semibold text-sm bg-ios-blue text-white hover:bg-blue-600 transition-all active:scale-95 shadow-md shadow-blue-200">Siguiente →</button>
+      <button id="btn-submit" onclick="confirmSubmit()" style="display:none" class="flex-1 py-3 rounded-2xl font-semibold text-sm bg-ios-green text-white hover:bg-green-600 transition-all active:scale-95 shadow-md shadow-green-200">Entregar Examen</button>
+    </div>
+  </div>
+</div>
+
+<div id="results-overlay" style="display:none" class="fixed inset-0 z-[100] bg-ios-bg overflow-y-auto">
+  <div class="max-w-2xl mx-auto px-4 py-8">
+
+    <div class="card p-7 text-center mb-4">
+      <p class="text-xs font-semibold tracking-widest text-ios-second uppercase mb-3">Resultado Final</p>
+      <div class="score-ring w-36 h-36 rounded-full mx-auto mb-4 flex flex-col items-center justify-center border-8" id="score-ring">
+        <span class="text-4xl font-bold" id="score-num">--</span>
+        <span class="text-sm text-ios-second">/30</span>
+      </div>
+      <p class="text-2xl font-bold mb-1" id="score-label">--</p>
+      <p class="text-ios-second text-sm mb-3" id="score-sub">--</p>
+      <div class="bg-gray-50 rounded-xl p-3 grid grid-cols-3 gap-2 text-sm">
+        <div><p class="text-xs text-ios-second">Estudiante</p><p class="font-semibold text-gray-800 truncate" id="res-nombre">--</p></div>
+        <div><p class="text-xs text-ios-second">Codigo</p><p class="font-semibold text-gray-800" id="res-codigo">--</p></div>
+        <div><p class="text-xs text-ios-second">Calificacion</p><p class="font-semibold" id="res-grade">--</p></div>
+      </div>
+    </div>
+
+    <div class="card p-5 mb-4">
+      <h2 class="font-bold text-gray-800 mb-3">Resultado por seccion</h2>
+      <div id="breakdown" class="space-y-3"></div>
+    </div>
+
+    <div class="card p-5 mb-4">
+      <h2 class="font-bold text-gray-800 mb-3">Analisis de Resultados por Tema</h2>
+      <p class="text-xs text-ios-second mb-4">Basado en tus respuestas, estas son las areas con mayor y menor dominio en esta evaluacion:</p>
+      <div id="insights-container" class="insights-grid"></div>
+      <div class="mt-4 p-3 bg-blue-50 rounded-lg text-xs text-blue-700">
+        <p class="font-semibold mb-1">Retroalimentacion completa disponible:</p>
+        <p>Descarga el PDF para ver cada pregunta con tu respuesta, la respuesta correcta y la justificacion detallada de todas las opciones.</p>
+      </div>
+    </div>
+
+    <button onclick="downloadPDF()" class="w-full py-4 rounded-2xl bg-ios-blue text-white font-bold text-sm mb-4 hover:bg-blue-600 transition-all active:scale-95 shadow-md shadow-blue-200">
+      Descargar Retroalimentacion Completa (PDF)
+    </button>
+
+    <div class="card p-5 border-2 border-green-300 bg-green-50 mb-4">
+      <div class="flex gap-3 items-start">
+        <span class="text-2xl flex-shrink-0">&#10003;</span>
+        <div>
+          <p class="font-bold text-green-800 text-sm mb-2">Evaluacion entregada correctamente</p>
+          <p class="text-xs text-green-700 leading-relaxed">
+            Tu Examen Final de Ingenieria de Software II ha sido completado. Descarga la retroalimentacion completa para revisar cada pregunta, tu respuesta y la justificacion de la respuesta correcta y por que las otras opciones son incorrectas.
+          </p>
+          <p class="text-xs text-green-600 font-semibold mt-2">
+            Guarda el PDF como material de estudio y retroalimentacion del Examen Final.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center text-xs text-ios-second pb-4">
+      M.Sc. Jimmy Nataniel Requena Llorentty · Ingenieria de Software II · UPDS 2026
+    </p>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+
+{ id:0, title:'Reutilizacion, CBSE y Refactorizacion', icon:'🔧', color:'blue', type:'multiple',
+  desc:'Principio DRY · Tipos de reutilizacion · CBSE · Interfaces PROVIDED/REQUIRED · Frameworks · Extract Method',
+  questions:[
+    { text:'Un equipo de Comercializadora Santa Cruz S.R.L. decide reescribir desde cero el modulo de autenticacion para el nuevo modulo de reportes, argumentando que "el codigo nuevo sera mas limpio que reutilizar el modulo de autenticacion que ya usan inventario, ventas y facturacion". Segun Sommerville (2011) y el principio DRY (Don\'t Repeat Yourself), ¿por que esta decision es tecnicamente cuestionable?',
+      opts:[
+        'Reutilizar componentes ya probados en produccion reduce el tiempo y costo de desarrollo (hasta un 40% segun el material) y mejora la calidad, porque el "codigo nuevo" estadisticamente tiene mas bugs que el codigo ya probado; ademas, el modulo de autenticacion ya es una interfaz PROVIDED estable consumida por otros tres modulos, por lo que duplicarlo viola directamente el principio DRY y crea dos fuentes de verdad para la misma logica de negocio',
+        'La decision es correcta: el codigo nuevo siempre es mas seguro porque no hereda vulnerabilidades legacy del modulo anterior, por lo que reescribir la autenticacion desde cero es la practica recomendada por CBSE cada vez que se agrega un modulo nuevo al sistema',
+        'El principio DRY unicamente aplica a la capa de base de datos (evitar tablas duplicadas), no a modulos de logica de negocio como la autenticacion, por lo que la decision del equipo no viola ningun principio de ingenieria de software estudiado en el curso'
+      ],
+      correct:0,
+      just:'El material define la reutilizacion (Sommerville, 2011) como usar software existente para construir nuevos sistemas, reduciendo tiempo y costo de desarrollo hasta un 40% y mejorando la calidad porque los componentes ya estan probados en produccion — explicitamente "el codigo nuevo tiene mas bugs que el codigo probado". El principio DRY exige no duplicar logica ya existente y validada. El modulo de autenticacion en el caso de estudio es precisamente el ejemplo de CBSE dado en el material: "Modulo de autenticacion reutilizado por inventario, ventas, facturacion y reportes" — reescribirlo para el modulo de reportes crea una segunda implementacion de la misma logica de negocio (dos fuentes de verdad), lo que aumenta la superficie de bugs y el costo de mantenimiento futuro (si hay que corregir una vulnerabilidad, habria que corregirla en dos lugares). Opcion B es falsa: el material no sugiere que el codigo nuevo sea mas seguro; al contrario, plantea que el codigo probado en produccion tiene menos errores. Opcion C es falsa: DRY es un principio general de no-duplicacion que aplica a cualquier logica repetida, no solo a bases de datos.'
+    },
+    { text:'El sistema de Comercializadora SC incluye un componente de autenticacion con una interfaz PROVIDED (login(usuario, clave), validarToken(token)) que exponen a inventario, ventas y facturacion, y una interfaz REQUIRED (consultarUsuario(id)) que necesita del componente de Base de Datos de Usuarios. Segun el paradigma CBSE (Component-Based Software Engineering), ¿cual afirmacion describe correctamente la diferencia entre estos dos tipos de interfaz?',
+      opts:[
+        'PROVIDED y REQUIRED son sinonimos en CBSE; ambos terminos describen los mismos metodos publicos del componente, y la eleccion de uno u otro nombre es solo una convencion de documentacion sin impacto tecnico en el ensamblaje del sistema',
+        'PROVIDED son los servicios que el componente OFRECE al exterior (login, validarToken, que otros modulos consumen), mientras que REQUIRED son los servicios que el componente NECESITA de otros componentes para funcionar (consultarUsuario, que depende de la Base de Datos de Usuarios); esta distincion es clave en el proceso CBSE de Identificar → Calificar → Adaptar → Ensamblar → Actualizar, porque define las dependencias que deben resolverse al ensamblar el sistema',
+        'PROVIDED se refiere unicamente a componentes gratuitos y de codigo abierto (como frameworks Django o Laravel), mientras que REQUIRED se refiere a componentes comerciales tipo COTS (Commercial Off-The-Shelf) que requieren licencia de pago para su uso'
+      ],
+      correct:1,
+      just:'El material define explicitamente: "PROVIDED: Servicios que el componente ofrece al exterior" y "REQUIRED: Servicios que el componente necesita de otros". El componente de autenticacion PROVEE login() y validarToken() a inventario, ventas y facturacion (ellos lo consumen), pero a su vez REQUIERE consultarUsuario() de la Base de Datos de Usuarios (el depende de ese otro componente). Esta distincion es central en el proceso CBSE (Identificar → Calificar → Adaptar → Ensamblar → Actualizar) porque al ensamblar el sistema hay que verificar que cada interfaz REQUIRED de un componente tenga una interfaz PROVIDED compatible de otro componente que la satisfaga — es la base del "contrato" entre componentes independientes y reemplazables. Opcion A es falsa: son conceptos opuestos, no sinonimos. Opcion C es falsa: PROVIDED/REQUIRED no tienen relacion con licenciamiento comercial (eso es COTS, un tipo distinto de reutilizacion mencionado aparte en el material).'
+    },
+    { text:'Al construir el sistema de Comercializadora SC con Express.js (backend) y React (frontend), el equipo nota que estos frameworks "llaman" al codigo de la aplicacion (por ejemplo, Express ejecuta la funcion controlador cuando llega una peticion HTTP) en lugar de que la aplicacion llame directamente a las funciones del framework en un flujo lineal tradicional. ¿Que principio de los frameworks de aplicacion explica este comportamiento y cual es su ventaja principal segun el material?',
+      opts:[
+        'Se llama Inversion de Control (IoC): el framework define la arquitectura general y llama al codigo del desarrollador en los puntos que el framework decide (por ejemplo, al recibir una ruta HTTP), en lugar de que el desarrollador controle el flujo completo; la ventaja es que "no hay que resolver problemas ya resueltos" — el framework ya provee la estructura semi-completa de la familia de sistemas (enrutamiento, middlewares, ciclo de vida) y el equipo solo implementa la logica especifica del negocio',
+        'Se llama Herencia Multiple: Express y React heredan metodos entre si de forma automatica, lo cual permite que un cambio en el backend se refleje instantaneamente en el frontend sin necesidad de una API REST o GraphQL intermedia',
+        'Se llama Reutilizacion COTS (Commercial Off-The-Shelf): Express y React son software comercial que el equipo debe licenciar antes de usar en produccion, y la "llamada inversa" es una caracteristica exclusiva de las versiones de pago de ambos frameworks',
+      ],
+      correct:0,
+      just:'El material define explicitamente: "Inversion de Control (IoC): el framework llama a tu codigo" como caracteristica clave de los frameworks de aplicacion (Express, Django, Laravel en backend; React, Angular, Vue.js en frontend). La ventaja explicita del material es "no hay que resolver problemas ya resueltos": el framework ya define la arquitectura de una familia de sistemas (por ejemplo, el ciclo de manejo de rutas HTTP en Express o el ciclo de renderizado de componentes en React), y el equipo de desarrollo solo necesita implementar la logica de negocio especifica dentro de esa estructura. Opcion B es falsa e inventa un mecanismo tecnico ("Herencia Multiple entre frameworks") que no existe ni se menciona en el material. Opcion C es falsa: Express y React son frameworks de codigo abierto y gratuitos, no COTS comercial — el material los clasifica claramente en la categoria "Frameworks de aplicacion", distinta de COTS.'
+    },
+    { text:'El equipo detecta el siguiente code smell: las funciones procesarVenta(items) y procesarFactura(items) calculan ambas el subtotal con el mismo bucle for, y ambas aplican el mismo calculo de IVA (total * 0.13) de forma duplicada. Aplicando la tecnica de refactorizacion Extract Method + DRY descrita en el material, ¿cual es la razon tecnica principal por la que centralizar la logica en funciones como calcularSubtotal(items) y aplicarIVA(sub, tasa) es superior a dejar el codigo duplicado?',
+      opts:[
+        'Porque JavaScript ejecuta funciones separadas mas rapido que funciones compartidas debido a la forma en que el motor V8 compila el bytecode, por lo que centralizar la logica mejora unicamente el rendimiento en tiempo de ejecucion, sin ningun beneficio de mantenibilidad',
+        'Porque si la tasa de IVA cambia de 13% a 14% (un escenario real de politica fiscal), con el codigo duplicado habria que modificar el calculo en cada funcion que lo repite (con riesgo de olvidar alguna y dejar inconsistencias), mientras que con Extract Method el cambio se hace en UN SOLO lugar (aplicarIVA()) y automaticamente se propaga a procesarVenta() y procesarFactura(); ademas mejora la legibilidad porque cada funcion pequeña tiene una responsabilidad unica y un nombre autoexplicativo',
+        'Porque Fowler (2018) prohibe explicitamente que dos funciones compartan el mismo bucle for, considerandolo un error de sintaxis que impide la compilacion correcta del codigo JavaScript en entornos de produccion'
+      ],
+      correct:1,
+      just:'El material ejemplifica exactamente este caso: "Si el IVA cambia a 14%, solo se modifica en UN lugar: aplicarIVA()". La refactorizacion Extract Method aisla codigo duplicado en funciones reutilizables (calcularSubtotal, aplicarIVA, aplicarDescuento), aplicando DRY. El beneficio de escalabilidad es doble: (1) mantenimiento centralizado — un cambio de regla de negocio (como la tasa de IVA) se aplica en un solo punto sin riesgo de que una funcion quede desactualizada respecto a otra; (2) legibilidad — Fowler (2018) define la refactorizacion como "reestructurar sin cambiar el comportamiento externo" con la meta de codigo "mas legible, mantenible y extensible". Opcion A es falsa: el motor V8 no distingue rendimiento por esta razon, y el beneficio real (mantenibilidad) es completamente distinto al argumento de rendimiento. Opcion C es una afirmacion inventada sin ninguna base tecnica ni mencion en el material.'
+    },
+    { text:'Un revisor de codigo (code review) encuentra una funcion de 210 lineas llamada procesarPedidoCompleto() que valida el stock, calcula el IVA, genera la factura en PDF, envia un correo de confirmacion y actualiza el inventario, todo dentro del mismo bloque de codigo. Segun los "Code Smells (Alertas)" del material, ¿cual es el diagnostico correcto y la tecnica de refactorizacion mas apropiada?',
+      opts:[
+        'El diagnostico correcto es "funcion de 200+ lineas" con demasiadas responsabilidades (viola el Principio de Responsabilidad Unica de SOLID); la tecnica apropiada es Extract Method para dividir la funcion en unidades mas pequeñas (validarStock, calcularIVA, generarFacturaPDF, enviarCorreo, actualizarInventario), cada una con un nombre autoexplicativo y una sola responsabilidad',
+        'El diagnostico correcto es que la funcion tiene "nombres geograficos incorrectos"; la tecnica apropiada es Rename Variable para cambiar el nombre "procesarPedidoCompleto" por un nombre mas corto como "pp()" que ocupe menos espacio en pantalla y sea mas facil de escribir',
+        'No existe ningun problema tecnico en esta funcion: mientras el codigo compile sin errores de sintaxis y pase las pruebas manuales del desarrollador, la longitud de la funcion es una decision de estilo personal sin impacto en la calidad del software segun el material',
+      ],
+      correct:0,
+      just:'El material lista explicitamente entre los Code Smells: "Funciones de 200+ lineas" y "Clases con demasiadas responsabilidades". Una funcion de 210 lineas que valida, calcula, genera PDF, envia correo y actualiza inventario esta violando el Principio de Responsabilidad Unica (una de las bases de SOLID mencionadas en el material junto a Extract Class e Introduce Design Pattern). La tecnica correcta es Extract Method: "Aislar codigo en funciones reutilizables", dividiendo la funcion monolitica en funciones pequeñas con nombres autoexplicativos (Rename Variable tambien es relevante para los nombres, pero el problema principal es la longitud/responsabilidad, no el nombre). Opcion B es incorrecta: Rename Variable es para nombres geneericos como "temp" o "data2", no aplica aqui, y acortar el nombre de la funcion empeoraria la legibilidad. Opcion C es falsa: el material define explicitamente estas alertas como problemas de calidad que afectan mantenibilidad, independientemente de que el codigo "funcione" — esta es la diferencia central entre codigo que funciona y codigo de buena calidad.'
+    }
+  ]
+},
+
+{ id:1, title:'Gestion Agil, Riesgos y Planificacion de Proyecto', icon:'📋', color:'purple', type:'multiselect',
+  desc:'Project Charter y SMART · Matriz de riesgos 5x5 · Roles y eventos Scrum · MoSCoW e Historias de Usuario · WBS y CPM — selecciona las que correspondan',
+  questions:[
+    { text:'El Project Charter del caso define el objetivo: "Refactorizar el modulo de facturacion reduciendo el codigo duplicado del 35% al 10%, usando Extract Method y SOLID, en 8 semanas (desde 15/06/2026)". Segun el criterio SMART del material, ¿cuales afirmaciones sobre este objetivo son CORRECTAS? Selecciona las 3 que correspondan.',
+      opts:[
+        'Es Specific (Especifico) porque nombra exactamente que se hara (refactorizar el modulo de facturacion) y con que tecnicas (Extract Method y SOLID), a diferencia del ejemplo malo generico "Mejorar el sistema" que el material usa como contraste',
+        'Es Measurable (Medible) porque define una metrica cuantificable de exito: reducir el codigo duplicado del 35% al 10%, un valor verificable con herramientas como SonarLint, y no una afirmacion subjetiva como "mejorar la calidad"',
+        'Es Time-bound (Con Tiempo) porque establece una duracion exacta (8 semanas) y una fecha de inicio precisa (15/06/2026), permitiendo calcular una fecha de finalizacion esperada y monitorear desvios en el cronograma',
+        'No es Achievable (Alcanzable) porque ningun objetivo de refactorizacion puede completarse en menos de 6 meses segun el estandar PMBOK, por lo que las 8 semanas planteadas violan automaticamente este criterio SMART sin importar los recursos disponibles del equipo'
+      ],
+      correct:[0,1,2],
+      just:'El objetivo cumple Specific (nombra el modulo exacto y las tecnicas — Extract Method, SOLID — a diferencia del ejemplo malo "Mejorar el sistema" que el material usa explicitamente como contraste), Measurable (35% → 10% de codigo duplicado es una metrica cuantificable y verificable), y Time-bound (8 semanas desde 15/06/2026 permite calcular fecha de cierre y monitorear el cronograma). Opcion D es FALSA: el material no establece ningun minimo universal de "6 meses" para refactorizaciones — Achievable depende de si es realista CON LOS RECURSOS DISPONIBLES del equipo especifico, un criterio contextual, no una regla fija de PMBOK. Inventar un estandar rigido de tiempo minimo es un razonamiento incorrecto que contradice la naturaleza contextual del criterio Achievable.'
+    },
+    { text:'En la Matriz de Riesgos 5×5 (Probabilidad 1-5 × Impacto 1-5), el equipo evalua el riesgo "rotacion del equipo de desarrollo durante el Sprint 3" con Probabilidad=4 e Impacto=3 (Nivel de Riesgo = 12). ¿Cuales afirmaciones sobre la clasificacion y tratamiento de este riesgo son CORRECTAS segun el material? Selecciona las 3 que correspondan.',
+      opts:[
+        'Un Nivel de Riesgo de 12 cae en la categoria Rojo (10-25): "Riesgo alto — accion inmediata", ya que el material define Verde (1-4) como riesgo bajo a monitorear, Amarillo (5-9) como riesgo medio con plan de contingencia, y Rojo (10-25) como riesgo alto',
+        '"Rotacion del equipo" es un riesgo de tipo Organizacional segun la clasificacion del material (junto con "falta de tiempo del cliente"), distinto de los riesgos Tecnicos (deuda tecnica, incompatibilidad) y Externos (regulacion SIN Bolivia, tipo de cambio)',
+        'Dado que es un riesgo Rojo con accion inmediata requerida, una estrategia de mitigacion valida entre las 4 del material (Evitar, Transferir, Mitigar, Aceptar) seria "Mitigar" mediante documentacion tecnica compartida y pair programming para reducir el impacto si un desarrollador se retira durante el sprint',
+        'Un riesgo con Nivel 12 debe clasificarse automaticamente como Amarillo porque la suma de Probabilidad + Impacto (4+3=7) cae dentro del rango 5-9 definido por el material para riesgo medio, y no el producto Probabilidad × Impacto'
+      ],
+      correct:[0,1,2],
+      just:'El material define explicitamente la formula como Probabilidad × Impacto (no suma), por lo que 4×3=12 cae en Rojo (10-25): "Riesgo alto — accion inmediata" (correcto). "Rotacion del equipo" es efectivamente un ejemplo textual del material bajo Riesgos Organizacionales, junto a "falta de tiempo del cliente" (correcto). Mitigar (una de las 4 estrategias: Evitar, Transferir, Mitigar, Aceptar) mediante documentacion compartida y pair programming es una respuesta valida para reducir el impacto de la perdida de conocimiento tacito (correcto). Opcion D es FALSA y contiene el error conceptual clave: el material especifica claramente "Probabilidad (1-5) × Impacto (1-5) = Nivel de Riesgo", es multiplicacion, no suma; usar suma (4+3=7) llevaria incorrectamente a la categoria Amarillo cuando el calculo correcto (4×3=12) es Rojo — una diferencia critica que cambia la urgencia de la respuesta al riesgo.'
+    },
+    { text:'Para el primer Sprint del caso (modulo de inventario, duracion 2 semanas), ¿cuales afirmaciones sobre los roles y eventos de Scrum aplicados a este contexto son CORRECTAS segun el material? Selecciona las 3 que correspondan.',
+      opts:[
+        'El Product Owner gestiona el Product Backlog y prioriza segun valor de negocio, por lo que seria quien decide que historias de usuario del modulo de inventario entran primero al Sprint Backlog, mientras que el Scrum Master facilita el proceso eliminando impedimentos sin decidir el contenido del backlog',
+        'El Daily Scrum de este Sprint debe durar 15 minutos diarios y responder tres preguntas: ¿que hice?, ¿que hare?, ¿tengo impedimentos?; no es un espacio para resolver los problemas tecnicos en detalle, sino para visibilizarlos',
+        'Al finalizar las 2 semanas del Sprint, corresponde un Sprint Review para demostrar el incremento (el modulo de inventario funcional) al Product Owner y stakeholders, seguido de una Sprint Retrospective enfocada en mejorar el proceso del equipo, no el producto',
+        'El Development Team de este Sprint no necesita ser auto-organizado porque el Scrum Master asigna diariamente las tareas especificas a cada desarrollador durante el Daily Scrum, actuando como un gerente de proyecto tradicional en cada evento'
+      ],
+      correct:[0,1,2],
+      just:'El material define con precision: Product Owner "prioriza segun valor de negocio" el Product Backlog (correcto). Scrum Master "facilita el proceso, elimina impedimentos" sin decidir contenido (correcto). Daily Scrum: "15 minutos diarios — ¿que hice? ¿que hare? ¿impedimentos?" (correcto, y el material aclara que es para visibilizar, no resolver en el momento). Sprint Review demuestra el incremento a Product Owner y stakeholders; Sprint Retrospective "mejora el proceso del equipo" (correcto, distincion clave: Review = producto, Retrospective = proceso). Opcion D es FALSA: el material define explicitamente al Development Team como "auto-organizado, 3-9 personas" — el Scrum Master NO asigna tareas individuales, eso contradice el principio fundamental de auto-organizacion de Scrum y confunde el rol de Scrum Master con el de un gerente de proyecto tradicional (Waterfall), que es precisamente lo que Scrum busca evitar.'
+    },
+    { text:'La historia de usuario del caso es: "Como administrador de almacen, quiero registrar la entrada de nuevos productos con precio y stock inicial, para mantener el inventario actualizado en tiempo real", con 3 criterios de aceptacion (Registro, Validacion de SKU duplicado, Sincronizacion) y una estimacion de 5 story points. ¿Cuales afirmaciones sobre el formato de HU, MoSCoW y estimacion son CORRECTAS segun el material? Selecciona las 3 que correspondan.',
+      opts:[
+        'La historia sigue correctamente el formato estandar "Como [ROL], quiero [ACCION], para [BENEFICIO]" definido en el material, identificando claramente el rol (administrador de almacen), la accion (registrar productos) y el beneficio (inventario actualizado en tiempo real)',
+        'Los 5 story points estimados son coherentes con la secuencia Fibonacci (1, 2, 3, 5, 8, 13, 21) del material, y corresponden a la categoria "Media (ej: formulario con validacion)" — consistente con que esta historia incluye un formulario con validacion de SKU duplicado',
+        'Usando la tecnica MoSCoW (Must Have, Should Have, Could Have, Won\'t Have), esta historia de usuario claramente pertenece a Must Have porque registrar productos con stock inicial es una funcionalidad esencial sin la cual el sistema de inventario no puede operar (a diferencia de funciones "Could Have" como reportes gerenciales opcionales)',
+        'El material exige un minimo de 5 criterios de aceptacion por historia de usuario; con solo 3 criterios (Registro, Validacion, Sincronizacion), esta historia de usuario esta incompleta y no cumple el estandar minimo definido en el curso'
+      ],
+      correct:[0,1,2],
+      just:'La HU sigue el formato exacto "Como [ROL], quiero [ACCION], para [BENEFICIO]" del material (correcto). Los story points siguen Fibonacci (1,2,3,5,8,13,21); 5 pts corresponde a la categoria "Media (ej: formulario con validacion)" — coherente porque esta HU tiene validacion de SKU duplicado (correcto). Clasificarla como Must Have es razonable segun MoSCoW porque es funcionalidad esencial del inventario (correcto, es la interpretacion logica de la tecnica aplicada al caso). Opcion D es FALSA: el material especifica "Criterios de Aceptacion (Min. 3)" — el minimo son 3, no 5; esta historia con exactamente 3 criterios SI cumple el estandar minimo definido explicitamente en el material.'
+    },
+    { text:'En el WBS (EDT) del proyecto, Nivel 1 es "Sistema Comercializadora SC completo", Nivel 2 son las fases (Inicio, Planificacion, Ejecucion, Cierre), y dentro de la fase Ejecucion, la actividad "Refactorizacion del modulo de facturacion" fue identificada como la de mayor criticidad en la Ruta Critica (CPM). ¿Cuales afirmaciones sobre WBS y CPM son CORRECTAS segun el material? Selecciona las 3 que correspondan.',
+      opts:[
+        'La Regla del 100% exige que la suma de todo el trabajo de los "hijos" (las tareas del Nivel 3 y 4 dentro de Ejecucion) sea igual al trabajo total del "padre" (la fase Ejecucion), sin dejar trabajo sin asignar a ningun paquete ni duplicarlo entre paquetes',
+        'Si "Refactorizacion del modulo de facturacion" esta en la Ruta Critica, un retraso en esa actividad especifica retrasa TODO el proyecto, mientras que actividades fuera de la ruta critica tienen "holgura" y podrian retrasarse sin afectar la fecha final del proyecto',
+        'La razon dada en el material para que la refactorizacion de facturacion sea la actividad mas critica es que tiene "mas bugs = mas impacto", es decir, el modulo con mayor densidad de errores historicos representa el mayor riesgo para el cronograma si su correccion se retrasa o revela problemas adicionales',
+        'GanttProject no puede calcular ni mostrar la ruta critica automaticamente; esta debe calcularse manualmente sumando las duraciones de cada tarea en una hoja de Excel separada, ya que el material indica que ninguna herramienta gratuita ofrece esta funcionalidad'
+      ],
+      correct:[0,1,2],
+      just:'La Regla del 100% del WBS es textual del material: "la suma de todo el trabajo de los hijos = trabajo del padre" (correcto). Sobre CPM: "Actividades en la ruta critica: si se retrasan, retrasan TODO el proyecto" mientras que fuera de la ruta "tienen holgura — se pueden retrasar sin afectar el proyecto" (correcto). La razon textual del material para la criticidad de la refactorizacion de facturacion es "mas bugs = mas impacto" (correcto, cita directa). Opcion D es FALSA: el material indica explicitamente "GanttProject muestra la ruta critica automaticamente en rojo" — es una herramienta gratuita que SI calcula y visualiza la ruta critica automaticamente, contradiciendo la afirmacion de que ninguna herramienta gratuita lo hace.'
+    }
+  ]
+},
+
+{ id:2, title:'Calidad del Software, Metricas y SQA', icon:'✅', color:'green', type:'truefalse',
+  desc:'ISO/IEC 25010 · Metricas de calidad · Piramide de pruebas · Caja blanca vs caja negra · Plan SQA (IEEE 730) · SonarLint',
+  questions:[
+    { text:'Segun ISO/IEC 25010, la caracteristica "Eficiencia de Desempeño" se refiere al tiempo de respuesta del sistema y al uso de recursos (memoria, CPU, red), y es una dimension DISTINTA de "Fiabilidad", que evalua si el software funciona correctamente bajo condiciones normales.',
+      correct:true,
+      just:'VERDADERO. El material define las 8 caracteristicas de ISO/IEC 25010 de forma independiente: "2. Eficiencia de Desempeño: Tiempo de respuesta, uso de recursos" es una dimension separada de "5. Fiabilidad: Funciona correctamente bajo condiciones normales". Un sistema puede ser muy fiable (nunca falla) pero ineficiente (tarda 5 segundos en responder cada operacion), o viceversa — son atributos de calidad ortogonales que deben evaluarse y medirse por separado. Confundirlas es un error comun: la eficiencia mide "que tan rapido/con cuantos recursos", la fiabilidad mide "que tan correctamente y de forma estable".'
+    },
+    { text:'Segun las metricas de calidad definidas en el material para el caso de estudio, la meta de Densidad de Defectos es mayor a 1.0 defecto por cada mil lineas de codigo (KLOC), es decir, se considera aceptable tener MAS de un defecto por cada mil lineas.',
+      correct:false,
+      just:'FALSO. El material define explicitamente la meta como "< 1.0 defecto/KLOC" (MENOR a 1.0), no mayor. La Densidad de Defectos se calcula como Defectos / KLOC, y la meta de calidad es MINIMIZAR este valor: mientras MENOS defectos por cada mil lineas de codigo, mejor es la calidad del software. Invertir la meta (aceptar MAS de 1.0 defecto/KLOC como bueno) contradice el proposito mismo de la metrica, que existe precisamente para presionar hacia la reduccion de defectos, no para tolerarlos.'
+    },
+    { text:'La Piramide de Pruebas del material establece que el 70% de las pruebas deben ser Unitarias (JUnit/PyTest), un 20% de Integracion (Postman/Selenium), un 7% de Sistema/E2E (Selenium IDE) y un 3% de Aceptacion/UAT (Manual) — es decir, la mayor proporcion de esfuerzo de testing debe concentrarse en la base de la piramide (pruebas unitarias), no en la cima.',
+      correct:true,
+      just:'VERDADERO. El material define exactamente esta distribucion: "Unitarias — 70%", "Integracion — 20%", "Sistema (E2E) — 7%", "Aceptacion (UAT) — 3%". El principio detras de la piramide es que las pruebas unitarias son rapidas, baratas de ejecutar y faciles de mantener, por lo que deben ser la base (mayor cantidad), mientras que las pruebas de mayor nivel (sistema completo, aceptacion manual con usuario final) son mas lentas, costosas y fragiles, por lo que deben ser minoritarias. Invertir esta piramide (muchas pruebas E2E, pocas unitarias) es un antipatron conocido que hace el pipeline de CI lento y fragil.'
+    },
+    { text:'Segun el material, la tecnica de "Particion de Equivalencias" (dividir entradas en clases validas e invalidas, por ejemplo precio valido en el rango [1, 99999] e invalido en [0, <0, >99999]) es una tecnica de Caja Blanca, porque requiere que el tester conozca el codigo interno de la funcion calcularDescuento() para poder dividir las entradas correctamente.',
+      correct:false,
+      just:'FALSO. El material clasifica la Particion de Equivalencias como una de las 3 tecnicas de Caja Negra (junto con Valores Limite y Tabla de Decision), no de Caja Blanca. La diferencia fundamental es: "Caja Negra — Basada en requerimientos: El tester NO conoce el codigo interno. Prueba la funcionalidad desde la perspectiva del usuario". La Particion de Equivalencias solo necesita conocer las reglas de negocio de las entradas validas/invalidas (por ejemplo, el rango de precio permitido segun los requerimientos), sin necesidad de ver el codigo fuente. La Caja Blanca es la que SI requiere conocer la estructura interna, y usa la Complejidad Ciclomatica (CC = E - N + 2P) para disenar casos de prueba que recorran cada camino del codigo.'
+    },
+    { text:'Segun el material, SonarLint es una herramienta de pago exclusiva para empresas con licencia Enterprise, y solo puede analizar archivos escritos en Java; para JavaScript, Python o PHP el material recomienda usar exclusivamente ESLint en su lugar.',
+      correct:false,
+      just:'FALSO. El material describe SonarLint explicitamente como "Extension GRATUITA que detecta bugs y code smells EN TIEMPO REAL" y su instalacion cubre multiples lenguajes: "abrir cualquier archivo .js, .py, .java o .php" — es decir, funciona en JavaScript, Python, Java y PHP, no solo Java, y no requiere licencia de pago para el uso basico descrito en el material (instalacion en VS Code via Extensions, busqueda "SonarLint", Install). El material menciona ESLint como una herramienta complementaria (usada en el pipeline de GitHub Actions para el paso de lint), pero no como sustituto obligatorio de SonarLint para lenguajes distintos de Java — ambas herramientas se usan en conjunto en el caso de estudio.'
+    }
+  ]
+},
+
+{ id:3, title:'Git Flow, Conventional Commits, SemVer y CI/CD', icon:'🔀', color:'orange', type:'multiple',
+  desc:'Ramas Git Flow · Conventional Commits · Semantic Versioning · CHANGELOG.md · GitHub Actions',
+  questions:[
+    { text:'Un desarrollador de Comercializadora SC detecta un error critico en produccion (main) que debe corregirse de inmediato sin esperar al proximo ciclo de desarrollo en develop. Segun la estrategia Git Flow del material, ¿cual es el procedimiento tecnicamente correcto?',
+      opts:[
+        'Crear una rama hotfix/descripcion directamente desde main (no desde develop), corregir el error, y luego fusionar los cambios de vuelta tanto a main (para desplegar la correccion inmediatamente) como a develop (para que la correccion tambien quede integrada en el desarrollo futuro)',
+        'Hacer commit directo sobre la rama main para ahorrar tiempo, ya que la "Regla de oro" del material permite excepciones cuando el error es catalogado como critico o urgente por el equipo de soporte',
+        'Crear una rama feature/hotfix-urgente desde develop, esperar a que termine el Sprint actual, y desplegar la correccion junto con el resto de las funcionalidades planificadas en el proximo release programado'
+      ],
+      correct:0,
+      just:'El material define exactamente esta rama: "hotfix/descripcion: correccion urgente en produccion — desde main". La caracteristica clave de un hotfix es que se crea DESDE main (no desde develop) porque el codigo de produccion puede haber avanzado de forma distinta al desarrollo en curso, y debe fusionarse de vuelta a AMBAS ramas (main, para el despliegue inmediato, y develop, para que la correccion no se pierda quede sobreescrita en el proximo release). Opcion B viola directamente la "Regla de oro: NUNCA hacer commit directo a main" que el material establece sin excepciones — ni siquiera para errores criticos, que es exactamente el caso para el que existe la rama hotfix. Opcion C es incorrecta y peligrosa: esperar al Sprint completo para un error critico en produccion contradice el proposito mismo de un hotfix, que es velocidad de respuesta ante fallas urgentes.'
+    },
+    { text:'Un desarrollador hace el commit git commit -m "fix: se corrige error en calculo de IVA cuando el carrito esta vacio". Segun Conventional Commits y Semantic Versioning (SemVer) del material, ¿que tipo de incremento de version corresponde a este commit y por que?',
+      opts:[
+        'Corresponde a un incremento MAJOR (por ejemplo de 1.1.0 a 2.0.0), porque cualquier correccion relacionada con calculos financieros como el IVA se considera automaticamente un cambio incompatible con versiones anteriores segun el estandar SemVer',
+        'Corresponde a un incremento PATCH (por ejemplo de 1.1.0 a 1.1.1), porque el prefijo "fix:" en Conventional Commits se define como "correccion de bug (incrementa version PATCH)"; el ejemplo textual del material para el caso de estudio es exactamente "v1.1.1 → Se corrige bug en calculo de IVA (PATCH)"',
+        'No corresponde a ningun incremento de version, porque los cambios en la logica de calculo de IVA se consideran "chore: mantenimiento" segun Conventional Commits, y este tipo de commit no modifica el numero de version en SemVer'
+      ],
+      correct:1,
+      just:'Conventional Commits define: "fix: → correccion de bug (incrementa version PATCH)". El material incluye textualmente este ejemplo exacto para el caso de estudio: "v1.1.1 → Se corrige bug en calculo de IVA (PATCH)". PATCH es para "correccion de bugs, compatible con versiones anteriores" — el usuario final no nota cambios de funcionalidad, solo que el error fue corregido. Opcion A es incorrecta: MAJOR es para "cambios incompatibles con versiones anteriores" (como BREAKING CHANGE en la API), no para correcciones de bugs, sin importar cuan critico sea el area afectada (financiera o no) — la clasificacion depende del TIPO de cambio (breaking vs. no-breaking), no de la sensibilidad del dominio. Opcion C es incorrecta: "chore:" es para mantenimiento y dependencias (sin cambio de version funcional), no para correcciones de bugs, que siempre usan el prefijo "fix:".'
+    },
+    { text:'En el CHANGELOG.md del sistema Comercializadora SC (formato Keep a Changelog), la version [2.0.0] incluye en la seccion "Changed" la linea: "BREAKING CHANGE: API de facturacion v2.0 (nuevo formato JSON)". ¿Que relacion tecnica correcta existe entre esta entrada del CHANGELOG y el numero de version 2.0.0 segun SemVer?',
+      opts:[
+        'Ninguna relacion directa: el CHANGELOG.md es un documento puramente informativo sin ninguna regla formal que lo conecte al numero de version SemVer; los equipos pueden escribir cualquier version en cualquier release sin importar el contenido de los cambios',
+        'La entrada BREAKING CHANGE justifica correctamente el incremento a la version MAJOR (2.0.0), ya que segun SemVer "BREAKING CHANGE: → cambio incompatible (incrementa MAJOR)"; un nuevo formato JSON en la API de facturacion rompe la compatibilidad con clientes que consumian el formato anterior, exactamente el escenario que MAJOR esta diseñado para señalizar a quienes dependen de esa API',
+        'La entrada deberia estar en la seccion "Added" en lugar de "Changed", porque el nuevo formato JSON es una funcionalidad agregada (equivalente a un incremento MINOR), y su presencia en "Changed" es un error de formato que invalidaria el CHANGELOG segun el estandar Keep a Changelog'
+      ],
+      correct:1,
+      just:'SemVer define: "BREAKING CHANGE: → cambio incompatible (incrementa MAJOR)" y "MAJOR: cambios incompatibles con versiones anteriores". Un "nuevo formato JSON" en la API de facturacion significa que cualquier sistema externo (por ejemplo, un cliente que integraba con la API v1.x) dejaria de funcionar correctamente al recibir el nuevo formato — es la definicion exacta de incompatibilidad hacia atras. El salto de v1.1.1 a v2.0.0 (MAJOR) es la señal correcta para que los consumidores de la API sepan que deben revisar y adaptar su integracion antes de actualizar. Opcion A es falsa: SemVer es precisamente el estandar que formaliza esta relacion entre tipo de cambio y numero de version — no es arbitrario. Opcion C es falsa: Keep a Changelog usa "Changed" para modificaciones de funcionalidad existente (que es exactamente lo que ocurre: la API de facturacion CAMBIA su formato), mientras que "Added" es para funcionalidad enteramente nueva (como el "Dashboard gerencial" que si aparece correctamente bajo "Added" en la misma version del material).'
+    },
+    { text:'El pipeline de GitHub Actions del caso define dos jobs: test-and-lint (se ejecuta en cada push a develop y main) y deploy (definido con needs: test-and-lint e if: github.ref == \'refs/heads/main\'). ¿Cual es la razon tecnica de disenar el pipeline con esta dependencia y condicion?',
+      opts:[
+        'needs: test-and-lint garantiza que el job deploy solo se ejecute si el job test-and-lint termino exitosamente (sin fallos en pruebas ni en el analisis de lint), e if: github.ref == \'refs/heads/main\' garantiza que el despliegue a produccion solo ocurra en la rama main y nunca en develop u otras ramas; juntos estos dos mecanismos implementan el principio de que "la calidad es un pre-requisito del despliegue", evitando que codigo con errores o codigo aun no maduro (en develop) llegue a produccion',
+        'needs: test-and-lint es solo una etiqueta decorativa sin efecto tecnico real en la ejecucion del workflow; los jobs de GitHub Actions siempre se ejecutan en paralelo sin importar las dependencias declaradas entre ellos',
+        'if: github.ref == \'refs/heads/main\' hace que el job deploy se ejecute EN TODAS las ramas del repositorio excepto en main, ya que la condicion esta escrita para excluir explicitamente esa rama del despliegue automatico',
+      ],
+      correct:0,
+      just:'En GitHub Actions, needs: establece una dependencia real de ejecucion: el job deploy espera a que test-and-lint complete y solo continua si este ultimo fue exitoso (si test-and-lint falla, deploy nunca se ejecuta). La condicion if: github.ref == \'refs/heads/main\' evalua la rama que disparo el evento y solo permite que el job continue cuando esa rama es exactamente main — por eso el material resume: "CI se ejecuta en cada push → CD solo en merges a main → la calidad es un pre-requisito del despliegue". Este diseño evita desplegar codigo que no paso pruebas (npm test --coverage) o analisis estatico (npm run lint), y evita que un push a develop dispare un despliegue a produccion. Opcion B es falsa: needs: es una directiva funcional de GitHub Actions que crea dependencias explicitas entre jobs, no una etiqueta decorativa. Opcion C invierte completamente la logica de la condicion: == \'refs/heads/main\' significa "cuando la rama ES main", no lo contrario.'
+    },
+    { text:'Un integrante nuevo del equipo de Comercializadora SC pregunta por que, segun el flujo de trabajo diario del material, no puede simplemente terminar su funcionalidad en su maquina local y hacer git push origin main directamente, en lugar de seguir los 8 pasos descritos (checkout develop, crear rama feature, commits, push, Pull Request, revision, merge a develop, y al final del Sprint develop→release→main). ¿Cual es la justificacion tecnica correcta segun Git Flow?',
+      opts:[
+        'La "Regla de oro" del material es "NUNCA hacer commit directo a main" porque main representa el codigo en produccion (solo codigo estable y probado, marcado con tags de version); saltarse el flujo de feature branches, Pull Request y revision de codigo por un compañero elimina las salvaguardas que detectan errores antes de que lleguen a produccion, y ademas main no deberia recibir cambios de una sola persona sin pasar por develop (integracion de todo el equipo) y sin verificacion del pipeline CI/CD',
+        'No existe ninguna razon tecnica real para seguir los 8 pasos; es una convencion arbitraria de la materia sin relacion con practicas de la industria, y en un entorno de trabajo real cualquier desarrollador puede hacer push directo a main sin ningun problema',
+        'El flujo de 8 pasos existe unicamente para que GitHub pueda facturar por cada Pull Request creado, por lo que equipos con planes gratuitos de GitHub deberian evitar crear Pull Requests y preferir el push directo a main para no exceder limites de uso',
+      ],
+      correct:0,
+      just:'El material es explicito: "main: produccion — solo codigo estable y probado (tags de version)" y "Regla de oro: NUNCA hacer commit directo a main". El flujo completo (feature desde develop → commits con Conventional Commits → push → Pull Request → revision de un compañero → merge a develop → al final del Sprint develop→release→main) existe para que: (1) el codigo pase por revision de pares antes de integrarse, (2) el pipeline CI (test-and-lint) valide automaticamente cada cambio, y (3) main solo reciba codigo ya validado colectivamente en develop, nunca cambios individuales sin revisar. Esto es exactamente lo que Git Flow y CI/CD estan diseñados para prevenir: errores como los del "Caos Sin Control de Versiones" del material (¿que cambios hizo Juan el miercoles? ¿por que dejo de funcionar el calculo de IVA?). Opciones B y C son falsas e inventan justificaciones sin ninguna base tecnica ni mencion en el material — GitHub no factura por numero de Pull Requests en planes estandar, y el flujo de Git Flow es una practica estandar de la industria, no una convencion arbitraria del curso.'
+    }
+  ]
+},
+
+{ id:4, title:'Terminologia Clave de SCM — Completa los Enunciados', icon:'🧩', color:'teal', type:'dragdrop',
+  desc:'SemVer · CHANGELOG · CBSE · WBS · MoSCoW — completa cada enunciado con el termino correcto',
+  bankWords:['MAJOR','CHANGELOG.md','CBSE','WBS','MoSCoW'],
+  questions:[
+    { before:'Segun Semantic Versioning, el tipo de cambio que Conventional Commits marca explicitamente con "BREAKING CHANGE:" en el mensaje de commit incrementa el numero de version ',
+      after:' (por ejemplo, de v1.1.1 a v2.0.0), señalizando a los consumidores de la API que deben revisar su integracion antes de actualizar porque el cambio es incompatible con versiones anteriores.',
+      correct:'MAJOR',
+      just:'El material define: "MAJOR: cambios incompatibles con versiones anteriores" y "BREAKING CHANGE: → cambio incompatible (incrementa MAJOR)". En el caso de estudio, el ejemplo textual es "v2.0.0 → Refactorizacion completa de la API (MAJOR)", coherente con la entrada del CHANGELOG "BREAKING CHANGE: API de facturacion v2.0 (nuevo formato JSON)". A diferencia de MINOR (nueva funcionalidad compatible, incrementada por "feat:") y PATCH (correccion de bugs compatible, incrementada por "fix:"), MAJOR es la unica categoria reservada para cambios que rompen la compatibilidad hacia atras.'
+    },
+    { before:'El archivo que vive en la raiz del repositorio GitHub, sigue el formato de Keep a Changelog con secciones Added/Changed/Fixed organizadas por version y fecha, y que el material describe como el "historial de vida" del producto de software, se llama ',
+      after:'; a diferencia de un commit individual, este archivo resume de forma legible para humanos (no solo para Git) que cambio en cada version publicada del sistema.',
+      correct:'CHANGELOG.md',
+      just:'El material titula esta seccion explicitamente "CHANGELOG.md — Registro Formal de Cambios" y cierra con la frase textual: "El CHANGELOG.md vive en la raiz del repositorio GitHub — es el \'historial de vida\' del producto de software". Sigue el formato Keep a Changelog (keepachangelog.com) con secciones ## [Unreleased], ## [version] - fecha, y subsecciones ### Added, ### Changed, ### Fixed. Es un complemento a Git (que registra cada commit individual) porque presenta un resumen curado y legible orientado a humanos, agrupado por version, en lugar del historial tecnico completo de commits.'
+    },
+    { before:'El paradigma de ingenieria de software donde el sistema se construye ensamblando componentes preconstruidos con interfaces PROVIDED (lo que ofrecen) y REQUIRED (lo que necesitan), siguiendo el proceso Identificar → Calificar → Adaptar → Ensamblar → Actualizar, se conoce por la sigla ',
+      after:' (Component-Based Software Engineering), y el ejemplo del caso de estudio es el modulo de autenticacion reutilizado por inventario, ventas, facturacion y reportes.',
+      correct:'CBSE',
+      just:'El material titula la seccion "Ingenieria de Software Basada en Componentes (CBSE)" y la define como el "Paradigma donde el sistema se construye ensamblando componentes preconstruidos". Un Componente es una "Unidad de software con interfaz definida, reemplazable e independiente", con dos tipos de interfaz (PROVIDED y REQUIRED) y un proceso de 5 pasos (Identificar → Calificar → Adaptar → Ensamblar → Actualizar). El ejemplo textual del material es exactamente: "Modulo de autenticacion reutilizado por inventario, ventas, facturacion y reportes".'
+    },
+    { before:'La estructura de desglose que descompone el proyecto en paquetes de trabajo manejables en 4 niveles (proyecto completo, fases, entregables por fase, tareas especificas), y que aplica la "Regla del 100%" (la suma de todo el trabajo de los hijos debe igualar el trabajo del padre), se conoce por la sigla ',
+      after:' (Estructura de Desglose del Trabajo), construible con herramientas gratuitas como draw.io o GanttProject.',
+      correct:'WBS',
+      just:'El material titula esta seccion "WBS (EDT) y Cronograma con Ruta Critica" y define: "Work Breakdown Structure: descompone el proyecto en paquetes de trabajo manejables", con Nivel 1 (proyecto completo), Nivel 2 (fases: Inicio, Planificacion, Ejecucion, Cierre), Nivel 3 (entregables por fase) y Nivel 4 opcional (tareas especificas). La "Regla del 100%" es textual: "la suma de todo el trabajo de los hijos = trabajo del padre". El material recomienda herramientas gratuitas: "draw.io (plantilla Project → WBS) o GanttProject".'
+    },
+    { before:'La tecnica de priorizacion del Product Backlog que clasifica cada historia de usuario en cuatro categorias — Must Have, Should Have, Could Have y Won\'t Have — se conoce por el acronimo tecnica ',
+      after:', y en el caso de estudio se aplica junto con la estimacion en Story Points siguiendo la secuencia Fibonacci (1, 2, 3, 5, 8, 13, 21).',
+      correct:'MoSCoW',
+      just:'El material define explicitamente bajo "Historias de Usuario — El Corazon del Backlog Agil" la seccion "PRIORIZACION: TECNICA MoSCoW" con las 4 categorias textuales: "Must Have | Should Have | Could Have | Won\'t Have". Esta tecnica permite al Product Owner clasificar el Product Backlog segun urgencia/importancia de negocio, complementando la estimacion de esfuerzo (Story Points en secuencia Fibonacci) que responde a "cuanto cuesta hacerlo", mientras que MoSCoW responde a "que tan critico es hacerlo ahora".'
+    }
+  ]
+},
+
+{ id:5, title:'Integracion: Gestion de Cambios, RACI y Proyecto Final', icon:'🏆', color:'blue', type:'multiselect',
+  desc:'Gestion de cambios RFC/CCB · Matriz RACI · Rubricas de las 4 actividades · Ponderacion del Proyecto Final Integrador — selecciona las que correspondan',
+  questions:[
+    { text:'La Actividad 4 exige como entregable 4: "Proceso de gestion de cambios con plantilla RFC + CCB en GitHub Issues". Segun la rubrica (nivel Estrategico exige "Proceso RFC→CCB→Aprobacion, 3+ issues, plantillas config."), ¿cuales afirmaciones sobre este proceso son CORRECTAS? Selecciona las 3 que correspondan.',
+      opts:[
+        'El flujo correcto sigue la secuencia RFC (Request for Change, la solicitud formal documentando el cambio propuesto) → CCB (Change Control Board, comite que evalua y decide) → Aprobacion (registro formal de la decision), y no al reves; un cambio no puede pasar por el CCB antes de existir una solicitud RFC documentada',
+        'El CCB (Change Control Board) debe tener al menos 2 roles distintos participando en la evaluacion segun el nivel Resolutivo de la rubrica ("CCB con 2+ roles"), lo cual refleja que las decisions de cambio no deben depender de una sola persona sino de una revision con multiples perspectivas (tecnica, de negocio, de gestion)',
+        'GitHub Issues es una herramienta valida para implementar este proceso porque permite crear un issue por cada RFC, documentar la discusion y decision del CCB en los comentarios, y usar labels o el estado (open/closed) para reflejar el estado de aprobacion — coherente con que la rubrica exige al menos 3 issues para el nivel Resolutivo/Estrategico',
+        'El proceso RFC→CCB→Aprobacion es exclusivo para cambios de codigo fuente; los cambios en la configuracion de la infraestructura (servidores, bases de datos) estan explicitamente excluidos de este flujo segun la rubrica de la Actividad 4'
+      ],
+      correct:[0,1,2],
+      just:'El orden logico y textual del proceso es RFC→CCB→Aprobacion (correcto — el nombre mismo, Request FOR Change, indica que es el primer paso, una solicitud, antes de cualquier evaluacion). La rubrica exige "CCB con 2+ roles" en el nivel Resolutivo, reforzando que la gobernanza de cambios requiere multiples perspectivas, no una decision unilateral (correcto). GitHub Issues es la herramienta explicitamente mencionada en el entregable ("RFC + CCB en GitHub Issues"), y su uso practico (un issue por RFC, discusion en comentarios, estado open/closed o labels para aprobacion) es coherente con el requisito de "3+ issues" del nivel Resolutivo (correcto). Opcion D es FALSA: la rubrica no hace ninguna distincion ni exclusion entre cambios de codigo fuente y cambios de configuracion de infraestructura — el material menciona ademas "Control de medios: como se almacena y gestiona la documentacion de calidad" como parte del Plan SQA, sin excluir ningun tipo de cambio del proceso de gobernanza.'
+    },
+    { text:'En la Matriz RACI del caso, para la tarea "Aprobar el paso de release a main (deploy a produccion)", el Gerente de Proyecto es Aprobador (A), el DevOps es Responsable (R) de ejecutar el deploy, el Product Owner es Consultado (C), y el resto del equipo de desarrollo es Informado (I). ¿Cuales afirmaciones sobre RACI son CORRECTAS? Selecciona las 3 que correspondan.',
+      opts:[
+        'Responsable (R) es quien EJECUTA el trabajo (en este caso, el DevOps corriendo el pipeline de deploy), mientras que Aprobador (A) es quien tiene la autoridad final de decision (el Gerente de Proyecto autorizando que el deploy proceda); estos son roles distintos y pueden recaer en personas diferentes en la misma tarea',
+        'Consultado (C) implica una comunicacion bidireccional: se pide opinion al Product Owner ANTES de ejecutar la tarea (por ejemplo, para confirmar que la funcionalidad cumple el criterio de aceptacion de negocio), a diferencia de Informado (I), que es comunicacion unidireccional posterior — se notifica al equipo DESPUES de que el deploy ocurrio',
+        'Es tecnicamente invalido en RACI que una tarea tenga simultaneamente un rol Responsable (R) y un rol Aprobador (A) distintos, porque el material establece que ambos roles deben recaer siempre en la misma persona para evitar conflictos de autoridad en el equipo',
+        'La Matriz RACI, segun el material, "define quien es Responsable, Aprobador, Consultado, Informado" como parte de las responsabilidades clave de la gestion de proyectos, junto con definir el alcance, estimar esfuerzo, gestionar cronograma y riesgos, y comunicar el estado a los stakeholders'
+      ],
+      correct:[0,1,3],
+      just:'R (ejecuta) y A (aprueba/decide) son conceptualmente distintos: el DevOps ejecuta tecnicamente el deploy (R), pero el Gerente de Proyecto es quien autoriza que proceda (A) — pueden y frecuentemente deben ser personas diferentes para mantener separacion de responsabilidades (correcto). C (Consultado) es bidireccional y previo a la accion; I (Informado) es unidireccional y posterior — distincion estandar de RACI (correcto). El material cita textualmente: "Matriz RACI: define quien es Responsable, Aprobador, Consultado, Informado" como parte de las "Responsabilidades Clave" junto a definir alcance, estimar esfuerzo, gestionar cronograma, gestionar riesgos y comunicar estado (correcto). Opcion C es FALSA: es exactamente lo opuesto al proposito de RACI — la separacion entre quien EJECUTA (R) y quien APRUEBA (A) es una practica deliberada de buen gobierno (segregacion de funciones) para evitar que la misma persona ejecute y se autoapruebe sin supervision, no una invalidez tecnica.'
+    },
+    { text:'Segun la Rubrica de la Actividad 4 (Criterio "Repositorio Git Flow"), el nivel Resolutivo (1.6 pts) exige "develop+feature branches, 8+ commits convencionales, 1 PR", mientras que el nivel Estrategico (2.5 pts) exige "Git Flow completo, commits conv., PR con revision y merge". ¿Cuales afirmaciones sobre la diferencia entre ambos niveles son CORRECTAS? Selecciona las 3 que correspondan.',
+      opts:[
+        'La diferencia central entre Resolutivo y Estrategico no es solo la CANTIDAD de elementos (branches, commits, PRs) sino tambien la COMPLETITUD del flujo: Estrategico requiere "Git Flow completo" (lo que implica tambien las ramas release y posiblemente hotfix, no solo develop+feature) ademas de que el PR tenga revision real por un compañero, no solo apertura y merge automatico',
+        'Un equipo que abre un Pull Request y lo fusiona (merge) sin que ningun compañero haya dejado comentarios de revision cumpliria unicamente el nivel Resolutivo como maximo para ese sub-criterio, ya que el nivel Estrategico exige explicitamente "PR con revision y merge", no solo "1 PR"',
+        'Tener exactamente 8 commits convencionales (ni uno mas) garantiza automaticamente el puntaje maximo (Estrategico, 2.5 pts) en este criterio, independientemente de si el equipo uso Git Flow completo o solo dos tipos de rama, porque la rubrica pondera unicamente la cantidad numerica de commits',
+        'El nivel Preformal (0 pts) de este criterio corresponde a "Sin repo o sin ramas", lo que significa que un equipo que entrega un repositorio de GitHub sin haber creado ninguna rama adicional a main obtendria la calificacion minima en este sub-criterio de la rubrica'
+      ],
+      correct:[0,1,3],
+      just:'La rubrica muestra una progresion cualitativa, no solo cuantitativa: Resolutivo pide develop+feature (2 tipos de rama) y "1 PR", mientras Estrategico pide "Git Flow completo" (las 5 ramas: main, develop, feature, release, hotfix) y "PR con revision y merge" — agregando la exigencia de revision real, no solo apertura (correcto). Un PR fusionado sin comentarios de revision de un compañero cumple solo hasta Resolutivo para ese aspecto, porque falta el elemento "revision" que Estrategico exige explicitamente (correcto). El nivel Preformal es textualmente "Sin repo o sin ramas" (correcto, cita directa de la rubrica). Opcion C es FALSA: la rubrica claramente combina multiples dimensiones cualitativas (tipo de ramas usadas, existencia de revision de codigo) ademas de la cantidad de commits — 8 commits convencionales sin Git Flow completo ni revision de PR no garantiza el nivel Estrategico maximo, solo cumpliria parcialmente el criterio de cantidad.'
+    },
+    { text:'El Proyecto Final Integrador representa el 30% de la nota final y se distribuye en C1 (Reutilizacion, 20%), C2 (Gestion de Proyecto, 30%), C3 (Calidad de Software, 30%) y C4 (Configuracion, 20%). ¿Cuales afirmaciones sobre esta ponderacion y su relacion con los 4 bloques del curso son CORRECTAS? Selecciona las 3 que correspondan.',
+      opts:[
+        'C2 (Gestion de Proyecto) y C3 (Calidad de Software) tienen el mismo peso (30% cada uno) y juntos representan el 60% del Proyecto Final Integrador, mas del doble del peso individual de C1 o C4 (20% cada uno)',
+        'Los 4 criterios del Proyecto Final Integrador mapean directamente a los 4 bloques del curso: Bloque 1 (Reutilizacion) → C1, Bloque 2 (Gestion) → C2, Bloque 3 (Calidad) → C3, Bloque 4 (Configuracion) → C4, tal como resume el material: "Bloque 1 — Reutilizacion... Bloque 2 — Gestion... Bloque 3 — Calidad... Bloque 4 — Configuracion"',
+        'Dado que C2 y C3 pesan mas que C1 y C4, un equipo con estrategia optima de priorizacion de tiempo limitado deberia asegurar primero un desempeño solido en Gestion de Proyecto (Scrum, riesgos, WBS) y Calidad (ISO 25010, pruebas, SQA) antes que en Reutilizacion o Configuracion, ya que estos dos criterios concentran el 60% de la ponderacion del Proyecto Final',
+        'El Proyecto Final Integrador reemplaza por completo a las Actividades 1-4 realizadas durante el semestre; las calificaciones de las Actividades 1-4 no cuentan para la nota final una vez que se entrega el Proyecto Final Integrador'
+      ],
+      correct:[0,1,2],
+      just:'C2 (30%) y C3 (30%) suman 60% del Proyecto Final Integrador, mas del doble de C1 (20%) o C4 (20%) individualmente (correcto, aritmetica directa). El mapeo bloque-criterio es textual del material en el "Cierre del Curso": "Bloque 1 — Reutilizacion... Bloque 2 — Gestion... Bloque 3 — Calidad... Bloque 4 — Configuracion" corresponde exactamente a C1-C2-C3-C4 (correcto). Con tiempo limitado, priorizar C2 y C3 es la estrategia matematicamente optima porque concentran el 60% del peso del Proyecto Final (correcto, mismo razonamiento de priorizacion aplicado en la Actividad 4 a nivel de criterios individuales). Opcion D es FALSA: el material presenta el Proyecto Final Integrador (30% de la nota general del curso) como un componente ADICIONAL, no un reemplazo — las Actividades 1, 2, 3 y 4 tienen sus propios criterios de evaluacion (C1 20%, C2 30%, C3 30%, C4 20% del "total" de cada actividad respectivamente) que son evaluaciones formativas independientes durante el semestre.'
+    },
+    { text:'El pipeline CI/CD completo del Bloque 4 combina GitHub Actions (test-and-lint + deploy) con las practicas de Bloque 1 (CI/CD basico, SonarLint) y Bloque 3 (SQA, metricas de calidad). ¿Cuales afirmaciones sobre esta integracion entre bloques son CORRECTAS? Selecciona las 3 que correspondan.',
+      opts:[
+        'El job npm run lint del pipeline de GitHub Actions es la automatizacion en CI de lo que SonarLint hace de forma interactiva en el editor (VS Code): ambos analizan estaticamente el codigo buscando bugs, code smells y vulnerabilidades, pero SonarLint da feedback inmediato mientras se escribe, mientras que el lint en CI actua como una segunda barrera automatica antes del merge',
+        'La metrica de Cobertura de pruebas (meta >80% segun el Bloque 3) se verifica tecnicamente en el pipeline mediante el comando npm test --coverage del job test-and-lint, conectando la practica de medicion de calidad del Bloque 3 con la automatizacion de CI/CD del Bloque 4',
+        'El Plan SQA (IEEE 730, Bloque 3) y el pipeline CI/CD (Bloque 4) son enteramente independientes y no se relacionan en ningun punto, porque SQA es un documento de planificacion mientras que CI/CD es una implementacion tecnica, y el material nunca conecta ambos conceptos',
+        'La progresion logica de los 4 bloques del curso construye una cadena: primero se aprende a reutilizar y no duplicar codigo (Bloque 1), luego a planificar y gestionar el trabajo en equipo (Bloque 2), luego a medir y asegurar que ese codigo cumple estandares de calidad (Bloque 3), y finalmente a versionar, registrar cambios y desplegar ese codigo de calidad de forma automatizada y trazable (Bloque 4)'
+      ],
+      correct:[0,1,3],
+      just:'SonarLint (Bloque 1 y 3) y el paso npm run lint del pipeline CI (Bloque 4) cumplen funciones complementarias: analisis estatico interactivo en el editor versus verificacion automatica obligatoria antes de integrar al repositorio (correcto, es una inferencia razonable y consistente con ambos materiales). El comando npm test --coverage es literalmente el que genera los datos de cobertura de pruebas, la metrica cuya meta (>80%) se define en el Bloque 3 — es la conexion tecnica directa entre medir calidad (Bloque 3) y automatizarla en CI (Bloque 4) (correcto). La progresion de los 4 bloques (Reutilizacion → Gestion → Calidad → Configuracion) sigue efectivamente una logica constructiva donde cada bloque se apoya en el anterior, tal como resume el "Cierre del Curso" del material (correcto). Opcion C es FALSA: el Plan SQA incluye explicitamente en su estructura IEEE 730 el punto "9. Herramientas: SonarLint, GitHub Actions, TestLink, Postman", conectando directamente el Plan SQA (Bloque 3) con las herramientas de CI/CD como GitHub Actions (Bloque 4) — no son independientes, el propio Plan SQA cita GitHub Actions como una de sus herramientas.'
+    }
+  ]
+}
+
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildActiveSection(sec) {
+  const s = JSON.parse(JSON.stringify(sec));
+  s.questions = shuffle(s.questions);
+  if (s.type === 'multiple') {
+    s.questions = s.questions.map(q => {
+      const indexed = q.opts.map((opt, i) => ({ opt, i }));
+      const sh = shuffle(indexed);
+      const newCorrect = sh.findIndex(x => x.i === q.correct);
+      return { ...q, opts: sh.map(x => x.opt), correct: newCorrect };
+    });
+  } else if (s.type === 'multiselect') {
+    s.questions = s.questions.map(q => {
+      const indexed = q.opts.map((opt, i) => ({ opt, i }));
+      const sh = shuffle(indexed);
+      const correctSet = new Set(q.correct);
+      const newCorrect = sh.reduce((acc, x, ni) => { if (correctSet.has(x.i)) acc.push(ni); return acc; }, []);
+      return { ...q, opts: sh.map(x => x.opt), correct: newCorrect };
+    });
+  } else if (s.type === 'dragdrop') {
+    s.bankWords = shuffle(s.bankWords);
+  }
+  return s;
+}
+
+let ACTIVE_SECTIONS = [];
+
+const CLRS = {
+  blue:  {tab:'#007AFF', badge:'bg-blue-100 text-blue-700'},
+  purple:{tab:'#AF52DE', badge:'bg-purple-100 text-purple-700'},
+  green: {tab:'#34C759', badge:'bg-green-100 text-green-700'},
+  orange:{tab:'#FF9500', badge:'bg-orange-100 text-orange-700'},
+  teal:  {tab:'#5AC8FA', badge:'bg-cyan-100 text-cyan-700'},
+};
+
+let state = {
+  screen: 'intake',
+  student: null,
+  current: 0,
+  answers: null,
+  submitted: false,
+  seconds: 60*60,
+  timerInterval: null,
+  selectedChip: null,
+  consent: false,
+};
+
+function formatDateTimeLocal(date) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function formatDateTimeForDisplay(value) {
+  const date = value ? new Date(value) : new Date();
+  return date.toLocaleString('es-BO', {dateStyle:'full', timeStyle:'short'});
+}
+
+function checkIntake() {
+  const n = document.getElementById('inp-nombre').value.trim();
+  const c = document.getElementById('inp-codigo').value.trim();
+  const eEl = document.getElementById('inp-email');
+  const e = eEl ? eEl.value.trim() : '';
+  // Validación permisiva: acepta cualquier texto con @ y al menos un punto después
+  const emailOk = e.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  const f = document.getElementById('inp-fecha').value;
+  const consentInput = document.getElementById('inp-consent');
+  state.consent = consentInput ? consentInput.checked : state.consent;
+  const ok = n && c && emailOk && f && state.consent;
+  const btn = document.getElementById('btn-start');
+  if (!btn) return;
+  if (ok) {
+    btn.disabled = false;
+    btn.style.background = '#007AFF';
+    btn.style.color = '#fff';
+    btn.className = 'w-full py-4 rounded-2xl font-bold text-base transition-all active:scale-95 cursor-pointer shadow-md';
+    btn.textContent = 'Comenzar Examen ▶';
+  } else {
+    btn.disabled = true;
+    btn.style.background = '';
+    btn.style.color = '';
+    btn.className = 'w-full py-4 rounded-2xl font-bold text-base bg-gray-200 text-gray-400 transition-all cursor-not-allowed';
+    btn.textContent = 'Completar todos los campos para continuar';
+  }
+}
+
+function toggleConsent(checked) {
+  state.consent = typeof checked === 'boolean' ? checked : !state.consent;
+  const input = document.getElementById('inp-consent');
+  if (input) input.checked = state.consent;
+  const box = document.getElementById('consent-box');
+  if (box) {
+    if (state.consent) {
+      box.style.background = '#007AFF';
+      box.style.borderColor = '#007AFF';
+      box.innerHTML = '<svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    } else {
+      box.style.background = '';
+      box.style.borderColor = '';
+      box.innerHTML = '';
+    }
+  }
+  checkIntake();
+}
+
+function initializeIntakeScreen() {
+  document.getElementById('inp-fecha').value = formatDateTimeLocal(new Date());
+  checkIntake();
+  // Forzar re-evaluación después de que el browser procese todos los valores iniciales
+  setTimeout(checkIntake, 100);
+  var _poll = setInterval(function() {
+    var el = document.getElementById('intake-screen');
+    if (!el || el.style.display === 'none') { clearInterval(_poll); return; }
+    checkIntake();
+  }, 250);
+}
+
+function startExam() {
+  const n = document.getElementById('inp-nombre').value.trim();
+  const c = document.getElementById('inp-codigo').value.trim();
+  const e = document.getElementById('inp-email').value.trim();
+  const f = document.getElementById('inp-fecha').value;
+  const emailOk = e.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  if (!n||!c||!emailOk||!f||!state.consent) return;
+
+  state.student = { nombre:n, codigo:c, email:e, startTime: formatDateTimeForDisplay(f) };
+  ACTIVE_SECTIONS = shuffle(SECTIONS).map(buildActiveSection);
+  state.answers = ACTIVE_SECTIONS.map(sec => {
+    if (sec.type === 'multiselect') {
+      return Array(sec.questions.length).fill(null).map(() => []);
+    } else {
+      return Array(sec.questions.length).fill(null);
+    }
+  });
+
+  document.getElementById('hd-student').textContent = `${n} · ${c}`;
+  document.getElementById('intake-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = '';
+  startTimer();
+  render();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeIntakeScreen);
+} else {
+  initializeIntakeScreen();
+}
+
+function startTimer() {
+  state.timerInterval = setInterval(()=>{
+    state.seconds--;
+    const m = String(Math.floor(state.seconds/60)).padStart(2,'0');
+    const s = String(state.seconds%60).padStart(2,'0');
+    const el = document.getElementById('timer');
+    if (el) { el.textContent=`${m}:${s}`; if(state.seconds<=300) el.classList.add('text-ios-red','font-black'); }
+    if (state.seconds<=0){ clearInterval(state.timerInterval); confirmSubmit(true); }
+  },1000);
+}
+
+function countAnswered(){
+  let n=0;
+  ACTIVE_SECTIONS.forEach((sec,si)=>{
+    sec.questions.forEach((_,qi)=>{
+      const a=state.answers[si][qi];
+      if(sec.type==='multiselect') { if(a&&a.length>0) n++; }
+      else if(a!==null) n++;
+    });
+  });
+  return n;
+}
+
+function updateProgress(){
+  const ans=countAnswered();
+  document.getElementById('progress-bar').style.width=(ans/30*100)+'%';
+  document.getElementById('prog-pct').textContent=`${ans} / 30`;
+  document.getElementById('prog-label').textContent=`Seccion ${state.current+1} de 6`;
+}
+
+function updateTabs(){
+  ACTIVE_SECTIONS.forEach((sec,i)=>{
+    const tab=document.getElementById(`tab-${i}`);
+    if(!tab) return;
+    tab.textContent = `${sec.icon} ${sec.title.split(' ')[0]}`;
+    tab.className='stab';
+    if(i===state.current){
+      tab.classList.add('active');
+      tab.style.background=CLRS[sec.color].tab;
+      tab.style.borderColor=CLRS[sec.color].tab;
+    } else {
+      tab.style.background=''; tab.style.borderColor='';
+      const a=state.answers[i];
+      const done = sec.type==='multiselect' ? a.some(x=>x&&x.length>0) : a.some(x=>x!==null);
+      if(done) tab.classList.add('done');
+    }
+  });
+}
+
+function render(){ updateTabs(); updateProgress(); updateNavButtons(); renderSection(state.current); }
+
+function updateNavButtons(){
+  const prev=document.getElementById('btn-prev');
+  const next=document.getElementById('btn-next');
+  const sub=document.getElementById('btn-submit');
+  if(prev) prev.disabled=state.current===0;
+  if(next&&sub){
+    if(state.current===ACTIVE_SECTIONS.length-1){ next.style.display='none'; sub.style.display=''; }
+    else { next.style.display=''; sub.style.display='none'; }
+  }
+}
+
+function renderSection(idx, scrollMode){
+  const sec=ACTIVE_SECTIONS[idx];
+  const col=CLRS[sec.color];
+  const main=document.getElementById('main-content');
+  const prevScroll = scrollMode === 'keep' ? window.scrollY : null;
+  let h=`<div class="section-in"><div class="card p-5 mb-5"><div class="flex items-start gap-3"><span class="text-3xl">${sec.icon}</span><div><div class="flex items-center gap-2 mb-1 flex-wrap"><h2 class="text-xl font-bold text-gray-900">${sec.title}</h2><span class="text-xs px-2 py-0.5 rounded-full font-semibold ${col.badge}">${sec.type==='multiple'?'Opcion multiple (1 correcta)':sec.type==='multiselect'?'Seleccion multiple (2+ correctas)':sec.type==='truefalse'?'Verdadero / Falso':'Completar parrafos'}</span></div><p class="text-xs text-ios-second">${sec.desc}</p></div></div></div>`;
+  if(sec.type==='multiple') h+=renderMultiple(sec,idx,col);
+  else if(sec.type==='multiselect') h+=renderMultiSelect(sec,idx,col);
+  else if(sec.type==='truefalse') h+=renderTrueFalse(sec,idx,col);
+  else h+=renderDragDrop(sec,idx,col);
+  h+=`</div>`;
+  main.innerHTML=h;
+  if (prevScroll !== null) {
+    requestAnimationFrame(() => window.scrollTo({top: prevScroll}));
+  } else if (scrollMode !== false) {
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  if(sec.type==='dragdrop') initDragDrop(idx);
+}
+
+function renderMultiple(sec,si,col){
+  let h='<div class="space-y-4">';
+  sec.questions.forEach((q,qi)=>{
+    const ans=state.answers[si][qi]; const sub=state.submitted;
+    h+=`<div class="card p-5"><div class="flex gap-3 mb-4"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${col.badge}">${qi+1}</span><p class="text-gray-800 font-medium leading-snug text-sm">${q.text}</p></div><div class="space-y-2">`;
+    q.opts.forEach((opt,oi)=>{
+      let cls='opt p-3 flex items-start gap-3';
+      let circleStyle='width:20px;height:20px;border-radius:99px;border:2px solid #D1D5DB;flex-shrink:0;margin-top:2px';
+      let circleInner='';
+      if(!sub&&ans===oi){ cls+=' sel'; circleStyle='width:20px;height:20px;border-radius:99px;border:2px solid #007AFF;background:#007AFF;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center'; circleInner='<span style="width:8px;height:8px;background:#fff;border-radius:99px;display:block"></span>'; }
+      if(sub&&oi===q.correct){ cls+=' ok'; circleStyle='width:20px;height:20px;border-radius:99px;background:#34C759;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center'; circleInner='<span style="color:#fff;font-size:11px;font-weight:bold">&#10003;</span>'; }
+      if(sub&&ans===oi&&oi!==q.correct){ cls+=' fail'; circleStyle='width:20px;height:20px;border-radius:99px;background:#FF3B30;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center'; circleInner='<span style="color:#fff;font-size:11px;font-weight:bold">&#10007;</span>'; }
+      const icon=`<span class="opt-circle" data-opt-circle="${si}-${qi}-${oi}" style="${circleStyle}">${circleInner}</span>`;
+      h+=`<div class="${cls}" data-opt="${si}-${qi}-${oi}" onclick="${sub?'':'selectSingle('+si+','+qi+','+oi+')'}">${icon}<span class="text-sm text-gray-800">${opt}</span></div>`;
+    });
+    if(sub) h+=`<div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${ans===q.correct?'bg-green-50 text-green-800':'bg-red-50 text-red-800'}"><span class="font-bold">${ans===q.correct?'&#10003; Correcto':'&#10007; Incorrecto &mdash; la respuesta era: &ldquo;'+q.opts[q.correct]+'&rdquo;'}</span><span class="block mt-1 opacity-80">&#128161; ${q.just}</span></div>`;
+    h+=`</div></div>`;
+  });
+  return h+'</div>';
+}
+
+function selectSingle(si,qi,oi){
+  if(state.submitted) return;
+  state.answers[si][qi]=oi;
+  const q=ACTIVE_SECTIONS[si].questions[qi];
+  q.opts.forEach((_,i)=>{
+    const el=document.querySelector('[data-opt="'+si+'-'+qi+'-'+i+'"]');
+    if(!el) return;
+    const isSel=i===oi;
+    el.className='opt p-3 flex items-start gap-3'+(isSel?' sel':'');
+    const circle=el.querySelector('[data-opt-circle]');
+    if(circle){
+      if(isSel){
+        circle.style.cssText='width:20px;height:20px;border-radius:99px;border:2px solid #007AFF;background:#007AFF;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center';
+        circle.innerHTML='<span style="width:8px;height:8px;background:#fff;border-radius:99px;display:block"></span>';
+      } else {
+        circle.style.cssText='width:20px;height:20px;border-radius:99px;border:2px solid #D1D5DB;background:transparent;flex-shrink:0;margin-top:2px';
+        circle.innerHTML='';
+      }
+    }
+  });
+  updateProgress();
+}
+
+function renderMultiSelect(sec,si,col){
+  let h=`<div class="space-y-4"><div class="flex items-center gap-2 px-1"><span class="w-5 h-5 rounded bg-purple-100 flex items-center justify-center text-purple-700 text-xs flex-shrink-0">&#9745;</span><p class="text-xs text-ios-second">Selecciona <strong>todas</strong> las opciones correctas. Solo obtienes el punto si marcas exactamente las correctas.</p></div>`;
+  sec.questions.forEach((q,qi)=>{
+    const sel=state.answers[si][qi]||[]; const sub=state.submitted;
+    const correct=new Set(q.correct);
+    const allOk = sel.length===q.correct.length && q.correct.every(c=>sel.includes(c));
+    h+=`<div class="card p-5"><div class="flex gap-3 mb-4"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${col.badge}">${qi+1}</span><p class="text-gray-800 font-medium leading-snug text-sm">${q.text}</p></div><div class="space-y-2">`;
+    q.opts.forEach((opt,oi)=>{
+      const isSelected=sel.includes(oi);
+      const isCorrect=correct.has(oi);
+      let cls='opt p-3 flex items-start gap-3';
+      let boxCls='cb-box mt-0.5';
+      let boxInner='';
+      if(!sub){
+        if(isSelected){ cls+=' sel'; boxCls+=' checked'; boxInner='<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+      } else {
+        if(isSelected&&isCorrect)  { cls+=' ok';     boxCls+=' ok-check';     boxInner='<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+        if(isSelected&&!isCorrect) { cls+=' fail';   boxCls+=' fail-check';   boxInner='<span style="color:white;font-size:10px;font-weight:bold">&#10007;</span>'; }
+        if(!isSelected&&isCorrect) { cls+=' missed'; boxCls+=' missed-check'; boxInner='<span style="color:white;font-size:10px;font-weight:bold">!</span>'; }
+      }
+      h+=`<div class="${cls}" data-mopt="${si}-${qi}-${oi}" onclick="${sub?'':'toggleMulti('+si+','+qi+','+oi+')'}"><span class="opt-cb ${boxCls}" data-cb="${si}-${qi}-${oi}">${boxInner}</span><span class="text-sm text-gray-800">${opt}</span></div>`;
+    });
+    if(sub){
+      h+=`<div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${allOk?'bg-green-50 text-green-800':'bg-red-50 text-red-800'}"><span class="font-bold">${allOk?'&#10003; Todas las correctas seleccionadas':'&#10007; Seleccion incorrecta o incompleta'}</span><span class="block mt-1 opacity-80">&#128161; ${q.just}</span></div>`;
+    } else {
+      h+=`<p class="text-xs text-ios-second mt-2 pl-1" data-count="${si}-${qi}">Seleccionadas: ${sel.length} de ${q.correct.length} necesarias</p>`;
+    }
+    h+=`</div></div>`;
+  });
+  return h+'</div>';
+}
+
+function toggleMulti(si,qi,oi){
+  if(state.submitted) return;
+  const arr=state.answers[si][qi]||[];
+  const idx=arr.indexOf(oi);
+  if(idx>=0) arr.splice(idx,1); else arr.push(oi);
+  state.answers[si][qi]=arr;
+  const isSel=arr.includes(oi);
+  const el=document.querySelector('[data-mopt="'+si+'-'+qi+'-'+oi+'"]');
+  if(el){
+    el.className='opt p-3 flex items-start gap-3'+(isSel?' sel':'');
+    const cb=el.querySelector('[data-cb]');
+    if(cb){
+      if(isSel){
+        cb.className='opt-cb cb-box checked mt-0.5';
+        cb.innerHTML='<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      } else {
+        cb.className='opt-cb cb-box mt-0.5';
+        cb.innerHTML='';
+      }
+    }
+  }
+  const counter=document.querySelector('[data-count="'+si+'-'+qi+'"]');
+  if(counter){
+    const q=ACTIVE_SECTIONS[si].questions[qi];
+    counter.textContent='Seleccionadas: '+arr.length+' de '+q.correct.length+' necesarias';
+  }
+  updateProgress();
+}
+
+function renderTrueFalse(sec,si,col){
+  let h='<div class="space-y-4">';
+  sec.questions.forEach((q,qi)=>{
+    const ans=state.answers[si][qi]; const sub=state.submitted;
+    let tCls='tf flex-1', fCls='tf flex-1';
+    if(!sub){ if(ans===true) tCls+=' sel-true'; if(ans===false) fCls+=' sel-false'; }
+    else {
+      if(q.correct===true)  tCls+=' ok'; else tCls+=(ans===true?' fail':'');
+      if(q.correct===false) fCls+=' ok'; else fCls+=(ans===false?' fail':'');
+    }
+    h+=`<div class="card p-5"><div class="flex gap-3 mb-4"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${col.badge}">${qi+1}</span><p class="text-gray-800 font-medium leading-snug text-sm">${q.text}</p></div><div class="flex gap-3"><div class="${tCls}" data-tf="${si}-${qi}-true" onclick="${sub?'':'selectTF('+si+','+qi+',true)'}">&#10003; Verdadero</div><div class="${fCls}" data-tf="${si}-${qi}-false" onclick="${sub?'':'selectTF('+si+','+qi+',false)'}">&#10007; Falso</div></div>`;
+    if(sub){ const ok=ans===q.correct;
+      h+=`<div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${ok?'bg-green-50 text-green-800':'bg-red-50 text-red-800'}"><span class="font-bold">${ok?'&#10003; Correcto':'&#10007; La respuesta es '+(q.correct?'Verdadero':'Falso')}</span><span class="block mt-1 opacity-80">&#128161; ${q.just}</span></div>`;
+    }
+    h+=`</div>`;
+  });
+  return h+'</div>';
+}
+
+function selectTF(si,qi,val){
+  if(state.submitted) return;
+  state.answers[si][qi]=val;
+  const trueEl=document.querySelector('[data-tf="'+si+'-'+qi+'-true"]');
+  const falseEl=document.querySelector('[data-tf="'+si+'-'+qi+'-false"]');
+  if(trueEl) trueEl.className='tf flex-1'+(val===true?' sel-true':'');
+  if(falseEl) falseEl.className='tf flex-1'+(val===false?' sel-false':'');
+  updateProgress();
+}
+
+function renderDragDrop(sec,si,col){
+  const used=state.answers[si].filter(a=>a!==null);
+  const hasActive = !!state.selectedChip;
+  let bank=`<div id="word-bank-sticky" class="card p-4 mb-4" style="position:sticky;top:140px;z-index:30;box-shadow:0 4px 20px rgba(0,0,0,.13);transition:box-shadow .2s ease"><div class="flex items-center justify-between mb-2 gap-2"><p class="text-xs font-semibold text-ios-second uppercase tracking-wide">Banco de palabras</p>${hasActive?`<span class="text-xs text-ios-blue font-semibold animate-pulse">Desplazate y toca el espacio en blanco</span>`:`<span class="text-xs text-ios-second">Toca una palabra para seleccionarla</span>`}</div><div class="flex flex-wrap gap-2">`;
+  sec.bankWords.forEach(w=>{
+    const isUsed   = used.includes(w);
+    const isActive = state.selectedChip===w;
+    let cls='chip';
+    if(isUsed)   cls+=' used';
+    if(isActive) cls+=' active';
+    bank+=`<span class="${cls}" onclick="chipClick(this.dataset.word)" data-word="${w}">${w}</span>`;
+  });
+  bank+=`</div></div>`;
+  let qs='<div class="space-y-4">';
+  sec.questions.forEach((q,qi)=>{
+    const placed=state.answers[si][qi]; const sub=state.submitted;
+    let bCls='blank', bTxt=placed||'toca aqui';
+    if(placed) bCls+=' ready';
+    if(sub&&placed){ bCls=placed===q.correct?'blank ok':'blank fail'; }
+    qs+=`<div class="card p-5"><div class="flex gap-3 mb-3"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${col.badge}">${qi+1}</span><p class="text-xs font-semibold text-ios-second uppercase tracking-wide mt-1.5">Completa el enunciado</p></div><p class="text-gray-800 text-sm leading-relaxed">${q.before}<span class="${bCls}" id="blank-${si}-${qi}" onclick="blankClick(${si},${qi})">${bTxt}</span>${q.after}</p>`;
+    if(sub&&placed){ const ok=placed===q.correct;
+      qs+=`<div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${ok?'bg-green-50 text-green-800':'bg-red-50 text-red-800'}"><span class="font-bold">${ok?'&#10003; Correcto':'&#10007; La palabra correcta es: '+q.correct}</span><span class="block mt-1 opacity-80">&#128161; ${q.just}</span></div>`;
+    }
+    qs+=`</div>`;
+  });
+  return bank+qs+'</div>';
+}
+
+function chipClick(w){
+  if(state.submitted) return;
+  const used=state.answers[state.current].filter(a=>a!==null);
+  if(used.includes(w)&&state.selectedChip!==w) return;
+  state.selectedChip=state.selectedChip===w?null:w;
+  renderSection(state.current,'keep');
+}
+
+function blankClick(si,qi){
+  if(state.submitted||!state.selectedChip) return;
+  state.answers[si][qi]=state.selectedChip;
+  const blank=document.getElementById(`blank-${si}-${qi}`);
+  if(blank){
+    blank.textContent=state.selectedChip;
+    blank.classList.add('ready');
+  }
+  state.selectedChip=null;
+  updateProgress();
+  renderSection(state.current,'keep');
+}
+
+function initDragDrop(idx){}
+
+function goSection(idx){ state.current=idx; state.selectedChip=null; render(); }
+function prevSection(){ if(state.current>0){ state.current--; state.selectedChip=null; render(); } }
+function nextSection(){ if(state.current<ACTIVE_SECTIONS.length-1){ state.current++; state.selectedChip=null; render(); } }
+
+function confirmSubmit(auto=false){
+  if(!auto){
+    showConfirmModal('¿Deseas entregar el examen?', 'No podrás volver atrás. Las preguntas sin responder quedarán en blanco.', function(){
+      doSubmit();
+    });
+    return;
+  }
+  doSubmit();
+}
+
+function showConfirmModal(title, message, onConfirm){
+  // Eliminar modal previo si existe
+  var prev = document.getElementById('confirm-modal');
+  if(prev) prev.remove();
+
+  var modal = document.createElement('div');
+  modal.id = 'confirm-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(4px)';
+  modal.innerHTML = '<div style="background:#fff;border-radius:20px;padding:28px 24px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center">' +
+    '<div style="font-size:2rem;margin-bottom:12px">📋</div>' +
+    '<p style="font-weight:700;font-size:1rem;color:#1a1a1a;margin:0 0 8px">' + title + '</p>' +
+    '<p style="font-size:.85rem;color:#6C6C70;line-height:1.5;margin:0 0 24px">' + message + '</p>' +
+    '<div style="display:flex;gap:10px">' +
+      '<button id="modal-cancel" style="flex:1;padding:13px;border-radius:13px;border:2px solid #E5E5EA;background:#fff;font-weight:600;font-size:.9rem;color:#6C6C70;cursor:pointer">Cancelar</button>' +
+      '<button id="modal-confirm" style="flex:1;padding:13px;border-radius:13px;border:none;background:#34C759;color:#fff;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 4px 14px rgba(52,199,89,.35)">Entregar</button>' +
+    '</div></div>';
+
+  document.body.appendChild(modal);
+
+  document.getElementById('modal-cancel').onclick = function(){
+    modal.remove();
+  };
+  document.getElementById('modal-confirm').onclick = function(){
+    modal.remove();
+    onConfirm();
+  };
+  // Cerrar al tocar el fondo
+  modal.addEventListener('click', function(e){
+    if(e.target === modal) modal.remove();
+  });
+}
+
+function doSubmit(){
+  clearInterval(state.timerInterval);
+  state.submitted=true;
+
+  const correct = ACTIVE_SECTIONS.reduce((sum, sec, si) => {
+    return sum + sec.questions.filter((q, qi) => {
+      const ans = state.answers[si][qi];
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans);
+        const corrSet = new Set(q.correct);
+        return ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else if (sec.type === 'truefalse' || sec.type === 'multiple' || sec.type === 'dragdrop') {
+        return ans === q.correct;
+      }
+      return false;
+    }).length;
+  }, 0);
+
+  const total = ACTIVE_SECTIONS.reduce((sum, s) => sum + s.questions.length, 0);
+  const pct = Math.round((correct / total) * 100);
+  const grade = (correct / total * 20).toFixed(2);
+
+  const ring = document.getElementById('score-ring');
+  if(ring){ ring.style.borderColor = pct>=80?'#34C759':pct>=60?'#FF9500':'#FF3B30'; }
+  document.getElementById('score-num').textContent = correct;
+  document.getElementById('score-label').textContent = pct + '% — ' + (pct>=80?'Excelente':pct>=60?'Bueno':pct>=40?'Regular':'Necesita refuerzo');
+  document.getElementById('score-sub').textContent = correct + ' de ' + total + ' respuestas correctas · Nota: ' + grade + '/20 pts';
+  document.getElementById('res-nombre').textContent = state.student.nombre;
+  document.getElementById('res-codigo').textContent = state.student.codigo;
+  document.getElementById('res-grade').textContent = grade + '/20';
+
+  let breakdown = '';
+  ACTIVE_SECTIONS.forEach((sec, si) => {
+    const sectionCorrect = sec.questions.filter((q, qi) => {
+      const ans = state.answers[si][qi];
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans);
+        const corrSet = new Set(q.correct);
+        return ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else if (sec.type === 'truefalse' || sec.type === 'multiple' || sec.type === 'dragdrop') {
+        return ans === q.correct;
+      }
+    }).length;
+    const pctSec = Math.round((sectionCorrect / sec.questions.length) * 100);
+    breakdown += '<div class="p-3 rounded-lg bg-gray-50 flex justify-between items-center"><span><strong>' + sec.icon + ' ' + sec.title + '</strong><br><span class="text-xs text-ios-second">' + sectionCorrect + '/' + sec.questions.length + ' correctas</span></span><span class="text-lg font-bold ' + (pctSec>=75?'text-green-600':pctSec>=50?'text-orange-600':'text-red-600') + '">' + pctSec + '%</span></div>';
+  });
+  document.getElementById('breakdown').innerHTML = breakdown;
+
+  const insights = generateInsights(ACTIVE_SECTIONS, state.answers);
+  let insightsHtml = '';
+  insights.forEach((insight) => {
+    insightsHtml += '<div class="insight-card ' + insight.level + '"><div class="ic-title">' + insight.topic + '</div><div class="ic-text">' + insight.recommendation + '</div></div>';
+  });
+  document.getElementById('insights-container').innerHTML = insightsHtml || '<p class="text-ios-second text-xs">Analisis en progreso...</p>';
+
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('results-overlay').style.display = '';
+  window.scrollTo({top:0});
+}
+
+function generateInsights(sections, answers) {
+  const insights = [];
+  const scoreBySection = sections.map((sec, si) => {
+    const correct = sec.questions.filter((q, qi) => {
+      const ans = answers[si][qi];
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans);
+        const corrSet = new Set(q.correct);
+        return ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else {
+        return ans === q.correct;
+      }
+    }).length;
+    return { section: sec.title, icon: sec.icon, score: (correct / sec.questions.length) * 100 };
+  });
+
+  scoreBySection.sort((a, b) => a.score - b.score);
+  scoreBySection.slice(0, 2).forEach(item => {
+    insights.push({ level: 'high', topic: item.icon + ' ' + item.section, recommendation: 'Area de refuerzo prioritario. Revisar el material del bloque correspondiente y practicar con ejercicios adicionales antes del proximo examen.' });
+  });
+  scoreBySection.slice(2, 4).forEach(item => {
+    insights.push({ level: 'medium', topic: item.icon + ' ' + item.section, recommendation: 'Area de mejora. Se recomienda revisar los conceptos clave y reforzar con la bibliografia del curso.' });
+  });
+  scoreBySection.slice(4).forEach(item => {
+    insights.push({ level: 'low', topic: item.icon + ' ' + item.section, recommendation: 'Buen dominio de este tema. Mantener el nivel y profundizar con los casos practicos del bloque.' });
+  });
+  return insights;
+}
+
+function buildDetailedFeedbackHTML() {
+  let html = '<div style="margin-top:40px;border-top:3px solid #007AFF;padding-top:30px">';
+  html += '<h2 style="font-size:20px;font-weight:700;color:#007AFF;margin-bottom:6px">Retroalimentacion Detallada por Pregunta</h2>';
+  html += '<p style="font-size:12px;color:#666;margin-bottom:24px">Para cada pregunta: tu respuesta, la respuesta correcta y la justificacion de todas las opciones.</p>';
+
+  ACTIVE_SECTIONS.forEach((sec, si) => {
+    html += '<div style="margin-bottom:28px">';
+    html += '<div style="background:#007AFF;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;margin-bottom:14px">' + sec.icon + ' ' + sec.title + '</div>';
+
+    sec.questions.forEach((q, qi) => {
+      const ans = state.answers[si][qi];
+      let isCorrect = false;
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans);
+        const corrSet = new Set(q.correct);
+        isCorrect = ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else {
+        isCorrect = ans === q.correct;
+      }
+
+      const bc = isCorrect ? '#34C759' : '#FF3B30';
+      const bg = isCorrect ? '#F0FFF4' : '#FFF5F5';
+      html += '<div style="border:1px solid #e5e5ea;border-left:5px solid ' + bc + ';border-radius:10px;padding:14px;margin-bottom:12px;background:' + bg + ';page-break-inside:avoid">';
+      html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">';
+      html += '<span style="background:#007AFF;color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;flex-shrink:0">' + (qi+1) + '</span>';
+      html += '<span style="font-weight:700;font-size:12px;color:' + (isCorrect?'#1A7A34':'#C0392B') + '">' + (isCorrect?'CORRECTA':'INCORRECTA') + '</span>';
+      html += '</div>';
+
+      if (sec.type === 'dragdrop') {
+        html += '<p style="font-size:12px;color:#333;margin-bottom:10px;line-height:1.6"><strong>Enunciado:</strong> ' + q.before + '[___]' + q.after + '</p>';
+      } else {
+        html += '<p style="font-size:12px;color:#333;margin-bottom:10px;line-height:1.6;font-weight:600">' + q.text + '</p>';
+      }
+
+      html += '<div style="margin-bottom:10px">';
+      if (sec.type === 'multiple') {
+        q.opts.forEach((opt, oi) => {
+          const isMine = ans === oi, isRight = oi === q.correct;
+          let ob='#f5f5f5',obb='#ddd',olc='#888',ol='';
+          if(isMine&&isRight){ob='#E8F8EE';obb='#34C759';olc='#1A7A34';ol='Tu respuesta — CORRECTA';}
+          else if(isMine&&!isRight){ob='#FFF0EE';obb='#FF3B30';olc='#C0392B';ol='Tu respuesta — INCORRECTA';}
+          else if(!isMine&&isRight){ob='#FFF5E6';obb='#FF9500';olc='#c07000';ol='Respuesta correcta (no seleccionada)';}
+          html += '<div style="background:'+ob+';border:1px solid '+obb+';border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+          if(ol) html += '<div style="font-size:10px;font-weight:700;color:'+olc+';margin-bottom:2px">'+ol+'</div>';
+          html += '<div style="font-size:11px;color:#333">'+opt+'</div></div>';
+        });
+      } else if (sec.type === 'multiselect') {
+        const cs = new Set(q.correct);
+        q.opts.forEach((opt, oi) => {
+          const isSel=(ans||[]).includes(oi), isRight=cs.has(oi);
+          let ob='#f9f9f9',obb='#e5e5ea',olc='#aaa',ol='';
+          if(isSel&&isRight){ob='#E8F8EE';obb='#34C759';olc='#1A7A34';ol='Seleccionada — CORRECTA';}
+          if(isSel&&!isRight){ob='#FFF0EE';obb='#FF3B30';olc='#C0392B';ol='Seleccionada — INCORRECTA (no debia marcarse)';}
+          if(!isSel&&isRight){ob='#FFF5E6';obb='#FF9500';olc='#c07000';ol='No seleccionada — DEBIA MARCARSE';}
+          if(!isSel&&!isRight){ol='No seleccionada — correcto omitirla';}
+          html += '<div style="background:'+ob+';border:1px solid '+obb+';border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+          if(ol) html += '<div style="font-size:10px;font-weight:700;color:'+olc+';margin-bottom:2px">'+ol+'</div>';
+          html += '<div style="font-size:11px;color:#333">'+opt+'</div></div>';
+        });
+      } else if (sec.type === 'truefalse') {
+        [{val:true,lbl:'Verdadero'},{val:false,lbl:'Falso'}].forEach(ch => {
+          const isMine=ans===ch.val, isRight=q.correct===ch.val;
+          let ob='#f5f5f5',obb='#ddd',olc='#888',ol='';
+          if(isMine&&isRight){ob='#E8F8EE';obb='#34C759';olc='#1A7A34';ol='Tu respuesta — CORRECTA';}
+          else if(isMine&&!isRight){ob='#FFF0EE';obb='#FF3B30';olc='#C0392B';ol='Tu respuesta — INCORRECTA';}
+          else if(!isMine&&isRight){ob='#FFF5E6';obb='#FF9500';olc='#c07000';ol='Respuesta correcta';}
+          html += '<div style="background:'+ob+';border:1px solid '+obb+';border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+          if(ol) html += '<div style="font-size:10px;font-weight:700;color:'+olc+';margin-bottom:2px">'+ol+'</div>';
+          html += '<div style="font-size:11px;color:#333">'+ch.lbl+'</div></div>';
+        });
+      } else if (sec.type === 'dragdrop') {
+        const sa=ans||'(sin respuesta)', ok=ans===q.correct;
+        html += '<div style="background:'+(ok?'#E8F8EE':'#FFF0EE')+';border:1px solid '+(ok?'#34C759':'#FF3B30')+';border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+        html += '<div style="font-size:10px;font-weight:700;color:'+(ok?'#1A7A34':'#C0392B')+';margin-bottom:2px">'+(ok?'Tu respuesta — CORRECTA':'Tu respuesta — INCORRECTA')+'</div>';
+        html += '<div style="font-size:11px;color:#333">Respondiste: <strong>'+sa+'</strong></div></div>';
+        if(!ok){
+          html += '<div style="background:#FFF5E6;border:1px solid #FF9500;border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+          html += '<div style="font-size:10px;font-weight:700;color:#c07000;margin-bottom:2px">Respuesta correcta</div>';
+          html += '<div style="font-size:11px;color:#333"><strong>'+q.correct+'</strong></div></div>';
+        }
+      }
+      html += '</div>';
+      html += '<div style="background:#F0F4FF;border-left:4px solid #007AFF;border-radius:0 8px 8px 0;padding:10px 12px;font-size:11px;color:#333;line-height:1.7">';
+      html += '<strong style="color:#007AFF">Retroalimentacion:</strong> ' + q.just;
+      html += '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function downloadPDF() {
+  const correctBySection = ACTIVE_SECTIONS.map((sec, si) => {
+    const c = sec.questions.filter((q, qi) => {
+      const ans = state.answers[si][qi];
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans); const corrSet = new Set(q.correct);
+        return ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else { return ans === q.correct; }
+    }).length;
+    return Math.round((c / sec.questions.length) * 100);
+  });
+
+  const scoreNum = document.getElementById('score-num').textContent;
+  const scoreLabel = document.getElementById('score-label').textContent;
+  const insightsData = generateInsights(ACTIVE_SECTIONS, state.answers);
+
+  let html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Retroalimentacion Valoracion 2 INV-0170</title>';
+  html += '<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;padding:24px;background:#f5f5f5;color:#333;margin:0}';
+  html += '.w{max-width:920px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.1)}';
+  html += '.hd{text-align:center;margin-bottom:24px;border-bottom:3px solid #007AFF;padding-bottom:18px}';
+  html += '.hd h1{margin:0 0 6px;color:#1a1a1a;font-size:24px}.hd .sub{color:#007AFF;font-size:15px;font-weight:700}.hd .auth{color:#666;font-size:12px;margin-top:4px}';
+  html += '.ig{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}';
+  html += '.ib{padding:11px 14px;background:#f9f9fb;border-radius:8px;border-left:3px solid #007AFF}';
+  html += '.ib b{color:#007AFF;display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}';
+  html += '.ib span{font-size:13px;font-weight:600;color:#1a1a1a}';
+  html += '.sc{text-align:center;margin:22px 0;padding:22px;background:linear-gradient(135deg,#007AFF,#005ACC);border-radius:14px;color:#fff}';
+  html += '.sn{font-size:50px;font-weight:900;margin:6px 0;line-height:1}.sl{font-size:14px;font-weight:600;opacity:.9}';
+  html += '.st{font-size:16px;font-weight:700;color:#333;margin:22px 0 10px;padding-bottom:5px;border-bottom:2px solid #E5E5EA}';
+  html += '.cb{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:14px 0}';
+  html += '.bi{display:flex;flex-direction:column;align-items:center}';
+  html += '.ba{width:100%;height:90px;background:#E5E5EA;border-radius:5px 5px 0 0;position:relative}';
+  html += '.bf{background:linear-gradient(180deg,#007AFF,#004D99);width:100%;border-radius:5px 5px 0 0;position:absolute;bottom:0;left:0}';
+  html += '.bp{position:absolute;bottom:5px;width:100%;text-align:center;color:#1a1a1a;font-weight:700;font-size:10px}';
+  html += '.bl{font-size:9px;margin-top:5px;text-align:center;line-height:1.3;color:#333}';
+  html += '.ig2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}';
+  html += '.ins{padding:10px;border-left:4px solid;border-radius:5px}';
+  html += '.ins.high{border-color:#FF3B30;background:#FFF0EE}.ins.medium{border-color:#FF9500;background:#FFF5E6}.ins.low{border-color:#34C759;background:#E8F8EE}';
+  html += '.it{font-weight:700;font-size:11px;margin-bottom:3px}';
+  html += '.ins.high .it{color:#C0392B}.ins.medium .it{color:#C67000}.ins.low .it{color:#1A7A34}';
+  html += '.ix{font-size:10px;line-height:1.4}';
+  html += '.ins.high .ix{color:#6D2826}.ins.medium .ix{color:#6B3F00}.ins.low .ix{color:#0D5722}';
+  html += '.ft{text-align:center;margin-top:24px;padding-top:16px;border-top:1px solid #E5E5EA;font-size:11px;color:#888}';
+  html += '@media print{body{background:#fff;padding:8px}.w{box-shadow:none;padding:16px}}</style>';
+  html += '</head><body onload="setTimeout(function(){window.print();},800);"><div class="w">';
+  html += '<div class="hd"><h1>Retroalimentacion &mdash; Examen Final</h1><div class="sub">Ingenieria de Software II &middot; UPDS 2026</div><div class="auth">M.Sc. Jimmy Nataniel Requena Llorentty</div></div>';
+  html += '<div class="ig"><div class="ib"><b>Estudiante</b><span>'+state.student.nombre+'</span></div>';
+  html += '<div class="ib"><b>Codigo</b><span>'+state.student.codigo+'</span></div>';
+  html += '<div class="ib"><b>Correo</b><span>'+state.student.email+'</span></div>';
+  html += '<div class="ib"><b>Fecha</b><span>'+new Date().toLocaleString('es-BO',{dateStyle:'long',timeStyle:'short'})+'</span></div></div>';
+  const gradeNum = (parseInt(scoreNum) / 30 * 20).toFixed(2);
+  html += '<div class="sc"><div class="sl">Resultado Final</div><div class="sn">'+gradeNum+' / 20 pts</div><div class="sl" style="font-size:13px;margin-top:4px">'+scoreNum+' de 30 preguntas correctas</div><div class="sl" style="font-size:15px;margin-top:5px">'+scoreLabel+'</div></div>';
+  html += '<div class="st">Desempeno por Seccion</div><div class="cb">';
+  correctBySection.forEach((pct, i) => {
+    const h = Math.max(pct, 3);
+    html += '<div class="bi"><div class="ba"><div class="bf" style="height:'+h+'%"></div><span class="bp">'+pct+'%</span></div>';
+    html += '<div class="bl">'+ACTIVE_SECTIONS[i].icon+'<br>'+ACTIVE_SECTIONS[i].title.split(' ').slice(0,2).join(' ')+'</div></div>';
+  });
+  html += '</div>';
+  html += '<div class="st">Analisis de Resultados</div><div class="ig2">';
+  insightsData.forEach(ins => {
+    html += '<div class="ins '+ins.level+'"><div class="it">'+ins.topic+'</div><div class="ix">'+ins.recommendation+'</div></div>';
+  });
+  html += '</div>';
+  html += buildDetailedFeedbackHTML();
+  html += '<div class="ft"><p>Documento generado automaticamente al entregar la evaluacion.</p>';
+  html += '<p>M.Sc. Jimmy Nataniel Requena Llorentty &mdash; Ingenieria de Software II &mdash; UPDS 2026</p></div>';
+  html += '</div></body></html>';
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'Retroalimentacion-ExamenFinal-' + state.student.codigo + '.html';
+  link.click();
+}
+</script>
+
+</body>
+</html>
